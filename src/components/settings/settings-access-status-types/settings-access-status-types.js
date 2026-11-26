@@ -274,7 +274,7 @@ const SettingsAccessStatusTypes = ({
         readOnlyFields={['lastUpdated', 'records']}
         visibleFields={['name', 'description', 'lastUpdated', 'records']}
         actionSuppression={{
-          delete: accessType => accessType.usageNumber || !canDelete,
+          delete: () => !canDelete,
           edit: () => !canCreateAndEdit,
         }}
       />
