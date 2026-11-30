@@ -48,6 +48,7 @@ import {
   historyActions,
   coverageStatementExistenceStatuses,
 } from '../../../constants';
+import { normalizeVisibility } from '../../../utils/visibility';
 
 const focusOnErrors = createFocusDecorator();
 
@@ -68,7 +69,7 @@ const ResourceEditManagedTitle = ({
   const getInitialValuesFromModel = useCallback(() => {
     const {
       isSelected,
-      visibilityData,
+      visibility,
       customCoverages,
       coverageStatement,
       customEmbargoPeriod,
@@ -87,7 +88,7 @@ const ResourceEditManagedTitle = ({
 
     return {
       isSelected,
-      isVisible: !visibilityData.isHidden,
+      visibility: normalizeVisibility(visibility),
       customCoverages,
       coverageStatement,
       hasCoverageStatement,

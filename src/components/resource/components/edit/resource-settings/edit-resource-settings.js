@@ -39,9 +39,6 @@ const EditResourceSettings = ({
 }) => {
   const renderFields = (resourceIsCustom && resourceSelected) || !resourceIsCustom;
   const hasInheritedProxy = hasIn(model, 'package.proxy.id');
-  const visibilityMessage = model.package.visibilityData?.isHidden
-    ? <FormattedMessage id="ui-eholdings.resource.visibilityData.isHidden" />
-    : model.visibilityData.reason && `(${model.visibilityData.reason})`;
 
   const getAccordionContent = () => {
     if (!proxyTypes.request.isResolved) {
@@ -69,7 +66,7 @@ const EditResourceSettings = ({
         ? (
           <Row>
             <Col xs={3}>
-              <VisibilityField disabled={visibilityMessage} />
+              <VisibilityField packageVisibility={model.package.visibility} />
             </Col>
             <Col xs={9}>
               <Row>

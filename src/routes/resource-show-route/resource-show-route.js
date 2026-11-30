@@ -129,11 +129,6 @@ class ResourceShowRoute extends Component {
       destroyResource(model);
     } else if (model.isSelected === false) {
       // clear out any customizations before sending to server
-
-      // TODO: remove this once Resource Edit page has the new Hide/exclude title field
-      if (model.visibilityData) {
-        model.visibilityData.isHidden = false;
-      }
       model.visibility = [];
       model.customCoverages = [];
       model.coverageStatement = '';

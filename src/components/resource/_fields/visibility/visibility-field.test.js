@@ -7,98 +7,76 @@ import { Form } from 'react-final-form';
 
 import VisibilityField from './visibility-field';
 
+const visibility = [
+  { category: 'PF', hidden: false, reason: '' },
+  { category: 'FTF', hidden: false, reason: '' },
+  { category: 'MARC', hidden: true, reason: '' },
+];
+
+const renderVisibilityField = ({
+  packageVisibility = [],
+  initialValues = { visibility },
+  onSubmit = jest.fn(),
+} = {}) => render(
+  <Form
+    onSubmit={onSubmit}
+    initialValues={initialValues}
+    render={({ handleSubmit }) => (
+      <form onSubmit={handleSubmit}>
+        <VisibilityField packageVisibility={packageVisibility} />
+        <button type="submit">Submit</button>
+      </form>
+    )}
+  />
+);
+
 describe('Given VisibilityField', () => {
-  const renderVisibilityField = (props = {}) => render(
-    <Form
-      onSubmit={() => {}}
-      render={() => (
-        <VisibilityField
-          disabled={false}
-          {...props}
-        />
-      )}
-    />
-  );
-
-  it('should render the VisibilityField component', () => {
-    const { getByTestId } = renderVisibilityField();
-
-    expect(getByTestId('resource-visibility-field')).toBeDefined();
-  });
-
-  it('should display a legend headline', () => {
-    const { getByText } = renderVisibilityField();
-
-    expect(getByText('ui-eholdings.label.showToPatrons')).toBeDefined();
-  });
-
-  it('should display a `yes` radio button', () => {
+  it('should render a checkbox for each application', () => {
     const { getByRole } = renderVisibilityField();
 
-    expect(getByRole('radio', { name: 'ui-eholdings.yes' })).toBeDefined();
+    expect(getByRole('checkbox', { name: 'ui-eholdings.visibility.PF' })).toBeInTheDocument();
+    expect(getByRole('checkbox', { name: 'ui-eholdings.visibility.FTF' })).toBeInTheDocument();
+    expect(getByRole('checkbox', { name: 'ui-eholdings.visibility.MARC' })).toBeInTheDocument();
   });
 
-  it('should display a `no` radio button', () => {
-    const { getByRole } = renderVisibilityField();
+  it('should render the label and visibility information popover', () => {
+    const { getByText, getByTestId } = renderVisibilityField();
 
-    expect(getByRole('radio', { name: 'ui-eholdings.label.no.reason' })).toBeDefined();
+    expect(getByText('ui-eholdings.resource.visibility')).toBeInTheDocument();
+    expect(getByTestId('resource-visibility-info-popover')).toBeInTheDocument();
   });
 
-  describe('when `true` passed to a `disabled` prop', () => {
-    it('should display disabled radio buttons', () => {
-      const { getByRole } = renderVisibilityField({
-        disabled: true,
-      });
-
-      expect(getByRole('radio', { name: 'ui-eholdings.yes' })).toBeDisabled();
-      expect(getByRole('radio', { name: 'ui-eholdings.label.no.reason' })).toBeDisabled();
+  it('should show inherited visibility as checked, disabled, and set by the package', () => {
+    const { getByRole, getByText } = renderVisibilityField({
+      packageVisibility: [
+        { category: 'PF', hidden: true },
+      ],
     });
+    const publicationFinderCheckbox = getByRole('checkbox', {
+      name: /ui-eholdings.visibility.PF/,
+    });
+
+    expect(publicationFinderCheckbox).toBeChecked();
+    expect(publicationFinderCheckbox).toBeDisabled();
+    expect(getByText('ui-eholdings.resource.visibility.setByPackage')).toBeInTheDocument();
   });
 
-  describe('when a node passed to a `disabled` prop', () => {
-    it('should display disabled radio buttons', () => {
-      const { getByRole } = renderVisibilityField({
-        disabled: <div>Some node</div>,
-      });
-
-      expect(getByRole('radio', { name: 'ui-eholdings.yes' })).toBeDisabled();
-      expect(getByRole('radio', { name: 'ui-eholdings.label.no.reason' })).toBeDisabled();
-    });
-  });
-
-  describe('when check radio buttons', () => {
-    it('should store `true` in the form in case of a selected `yes` option', () => {
-      const {
-        getByTestId,
-        getByRole,
-      } = renderVisibilityField();
-
-      const fieldset = getByTestId('resource-visibility-field');
-      const yesRadioButton = getByRole('radio', { name: 'ui-eholdings.yes' });
-
-      fireEvent.click(yesRadioButton);
-
-      expect(yesRadioButton).toBeChecked();
-      expect(fieldset).toHaveFormValues({
-        isVisible: 'true',
-      });
+  it('should allow selecting an application and submit the visibility array', () => {
+    const onSubmit = jest.fn();
+    const { getByRole, getByText } = renderVisibilityField({ onSubmit });
+    const fullTextFinderCheckbox = getByRole('checkbox', {
+      name: 'ui-eholdings.visibility.FTF',
     });
 
-    it('should store `false` in the form in case of a selected `no` option', () => {
-      const {
-        getByTestId,
-        getByRole,
-      } = renderVisibilityField();
+    fireEvent.click(fullTextFinderCheckbox);
+    fireEvent.click(getByText('Submit'));
 
-      const fieldset = getByTestId('resource-visibility-field');
-      const noRadioButton = getByRole('radio', { name: 'ui-eholdings.label.no.reason' });
-
-      fireEvent.click(noRadioButton);
-
-      expect(noRadioButton).toBeChecked();
-      expect(fieldset).toHaveFormValues({
-        isVisible: 'false',
-      });
-    });
+    expect(onSubmit).toHaveBeenCalledWith({
+      visibility: [
+        { category: 'PF', hidden: false, reason: '' },
+        { category: 'FTF', hidden: true, reason: '' },
+        { category: 'MARC', hidden: true, reason: '' },
+      ],
+    }, expect.anything(), expect.anything());
   });
 });
