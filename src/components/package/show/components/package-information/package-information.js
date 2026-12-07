@@ -127,14 +127,14 @@ const PackageInformation = ({
           <Col xs={4}>
             <KeyValue label={<FormattedMessage id="ui-eholdings.package.managedSubjects" />}>
               <div data-testid="package-details-managed-subjects">
-                {managedSubjects.length ? formatSubjects(managedSubjects) : '-'}
+                {managedSubjects.length ? formatSubjects(managedSubjects) : <NoValue />}
               </div>
             </KeyValue>
           </Col>
           <Col xs={4}>
             <KeyValue label={<FormattedMessage id="ui-eholdings.package.customSubjects" />}>
               <div data-testid="package-details-custom-subjects">
-                {customSubjects.length ? formatSubjects(customSubjects) : '-'}
+                {customSubjects.length ? formatSubjects(customSubjects) : <NoValue />}
               </div>
             </KeyValue>
           </Col>
