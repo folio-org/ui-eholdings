@@ -1,8 +1,7 @@
 import path from 'node:path';
-import config from '@folio/jest-config-stripes';
+import jcs from '@folio/jest-config-stripes';
 
-// we don't want any funny business with timezones when running tests locally or in CI pipelines
-process.env.TZ = 'UTC';
+const { config } = jcs;
 
 export default {
   ...config,
