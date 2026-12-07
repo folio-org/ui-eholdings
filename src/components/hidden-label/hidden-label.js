@@ -18,7 +18,8 @@ const messageFromVisibility = (visibility) => {
 
 export const HiddenLabel = ({
   id,
-  visibility
+  visibility,
+  showLabel = false,
 }) => {
   const hasHiddenCategories = visibility?.some(category => category.hidden);
 
@@ -40,9 +41,11 @@ export const HiddenLabel = ({
           aria-describedby={ariaIds.text}
         >
           <Icon icon="eye-closed">
-            <span id={labelId} data-test-hidden-label>
-              <FormattedMessage id="ui-eholdings.hidden" />
-            </span>
+            {showLabel ? (
+              <span id={labelId} data-test-hidden-label>
+                <FormattedMessage id="ui-eholdings.hidden" />
+              </span>
+            ) : null}
           </Icon>
         </span>
       )}
@@ -52,6 +55,7 @@ export const HiddenLabel = ({
 
 HiddenLabel.propTypes = {
   id: PropTypes.string.isRequired,
+  showLabel: PropTypes.bool,
   visibility: PropTypes.arrayOf(PropTypes.shape({
     category: PropTypes.string,
     hidden: PropTypes.bool,
