@@ -108,10 +108,10 @@ describe('Given PackageInformation', () => {
   });
 
   it.each([
-    [{ managedSubjects: ['Mathematics'], customSubjects: [] }, 'Mathematics', '-'],
-    [{ managedSubjects: [], customSubjects: ['Data Science'] }, '-', 'Data Science'],
+    [{ managedSubjects: ['Mathematics'], customSubjects: [] }, 'Mathematics', 'NoValue'],
+    [{ managedSubjects: [], customSubjects: ['Data Science'] }, 'NoValue', 'Data Science'],
   ])(
-    'should display a dash for the empty subject field when its sibling has values',
+    'should display NoValue for the empty subject field when its sibling has values',
     (subjects, managed, custom) => {
       component = renderPackageInformation({
         model: subjects,
