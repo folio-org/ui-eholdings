@@ -48,6 +48,7 @@
 * Packages search : Add a fielded search options select. (UIEH-1573)
 * Add package access filter for title search. (UIEH-1518)
 * Update title search publication type filter to select. (UIEH-1565)
+* FE - View Package detail record: Show Managed and Custom Subjects. (UIEH-1551)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 

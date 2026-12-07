@@ -11,6 +11,8 @@ class Package {
   contentType = '';
   selectedCount = 0;
   titleCount = 0;
+  managedSubjects = [];
+  customSubjects = [];
   customCoverage = {};
   visibility = [];
   resources = hasMany();

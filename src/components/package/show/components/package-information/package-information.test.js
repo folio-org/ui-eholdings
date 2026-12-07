@@ -83,6 +83,58 @@ describe('Given PackageInformation', () => {
     expect(component.getByText('NoValue')).toBeDefined();
   });
 
+  it('should hide the subjects row when both subject fields are empty', () => {
+    component = renderPackageInformation({
+      model: {
+        managedSubjects: [],
+        customSubjects: [],
+      },
+    });
+
+    expect(component.queryByTestId('package-details-managed-subjects')).toBeNull();
+    expect(component.queryByTestId('package-details-custom-subjects')).toBeNull();
+  });
+
+  it('should display subjects in API order separated by semicolons without spaces', () => {
+    component = renderPackageInformation({
+      model: {
+        managedSubjects: ['Statistics', 'Mathematics'],
+        customSubjects: ['Open Access Resources', 'Data Science'],
+      },
+    });
+
+    expect(component.getByTestId('package-details-managed-subjects').textContent).toBe('Statistics;Mathematics');
+    expect(component.getByTestId('package-details-custom-subjects').textContent).toBe('Open Access Resources;Data Science');
+  });
+
+  it.each([
+    [{ managedSubjects: ['Mathematics'], customSubjects: [] }, 'Mathematics', '-'],
+    [{ managedSubjects: [], customSubjects: ['Data Science'] }, '-', 'Data Science'],
+  ])(
+    'should display a dash for the empty subject field when its sibling has values',
+    (subjects, managed, custom) => {
+      component = renderPackageInformation({
+        model: subjects,
+      });
+
+      expect(component.getByTestId('package-details-managed-subjects').textContent).toBe(managed);
+      expect(component.getByTestId('package-details-custom-subjects').textContent).toBe(custom);
+    }
+  );
+
+  it('should display all subject values when a field has 100 values', () => {
+    const managedSubjects = Array.from({ length: 100 }, (_, index) => `Subject ${index + 1}`);
+    const expectedSubjects = managedSubjects.join(';');
+    component = renderPackageInformation({
+      model: {
+        managedSubjects,
+        customSubjects: [],
+      },
+    });
+
+    expect(component.getByTestId('package-details-managed-subjects').textContent).toBe(expectedSubjects);
+  });
+
   describe('when package does not have content type', () => {
     it('should not display content type', () => {
       component = renderPackageInformation({
