@@ -196,6 +196,8 @@
     "package.packageSettings": "Package settings",
     "package.packageSettings.notSelected": "Not shown to patrons",
     "package.packageType": "Package type",
+    "package.managedSubjects": "Managed subjects",
+    "package.customSubjects": "Custom subjects",
     "package.partiallySelected": "{ selectedCount } of { titleCount } titles selected",
     "package.provider": "Provider",
     "package.resultsNotFoundForQuery": "No packages found for \"{ query }\". Please check your spelling and filters.",
