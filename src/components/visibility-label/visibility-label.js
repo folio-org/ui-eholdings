@@ -1,6 +1,9 @@
 import { FormattedMessage, useIntl } from 'react-intl';
 import PropTypes from 'prop-types';
+
 import { InfoPopover } from '@folio/stripes/components';
+
+import css from './visibility-label.css';
 
 const LEARN_MORE_URL = 'https://connect.ebsco.com/s/article/Holdings-Management-Hiding-Titles-and-Packages-on-Publication-Finder?language=en_US';
 
@@ -8,7 +11,7 @@ const VisibilityLabel = ({ recordType = 'resource' }) => {
   const intl = useIntl();
 
   return (
-    <>
+    <div className={css.visibilityLabel}>
       <FormattedMessage id={`ui-eholdings.${recordType}.visibility`} />
       {recordType === 'resource' && (
         <InfoPopover
@@ -20,7 +23,7 @@ const VisibilityLabel = ({ recordType = 'resource' }) => {
           buttonTarget="_blank"
         />
       )}
-    </>
+    </div>
   );
 };
 
