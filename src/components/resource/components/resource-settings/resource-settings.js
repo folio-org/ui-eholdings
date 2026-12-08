@@ -60,7 +60,11 @@ const ResourceSettings = ({
     >
       <Row>
         <Col {...COL_SIZES}>
-          <VisibilityView visibility={model.visibility} recordType={entityTypes.RESOURCE} />
+          <VisibilityView
+            visibility={model.visibility}
+            packageVisibility={model.package.visibility}
+            recordType={entityTypes.RESOURCE}
+          />
         </Col>
         {model.url && (
           <Col {...COL_SIZES}>

@@ -51,6 +51,7 @@ import {
   historyActions,
   coverageStatementExistenceStatuses,
 } from '../../../constants';
+import { normalizeVisibility } from '../../../utils/visibility';
 
 const focusOnErrors = createFocusDecorator();
 
@@ -71,7 +72,7 @@ const ResourceEditCustomTitle = ({
   const getInitialValuesFromModel = useCallback(() => {
     const {
       isSelected,
-      visibilityData,
+      visibility,
       customCoverages,
       coverageStatement,
       customEmbargoPeriod,
@@ -94,7 +95,7 @@ const ResourceEditCustomTitle = ({
       customUrl: url,
       proxyId: (matchingProxy?.id || proxy.id).toLowerCase(),
       accessTypeId: getAccessTypeId(model),
-      isVisible: !visibilityData.isHidden,
+      visibility: normalizeVisibility(visibility),
       customEmbargoPeriod: getEmbargoInitial(customEmbargoPeriod),
       ...getUserDefinedFields(model),
     };

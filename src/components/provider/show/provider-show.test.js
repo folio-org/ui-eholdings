@@ -70,9 +70,11 @@ const providerPackages = {
         isSelected: true,
         selectedCount: 10,
         titleCount: 100,
-        visibilityData: {
-          isHidden: true,
-        },
+        visibility: [
+          { category: 'PF', hidden: true },
+          { category: 'FTF', hidden: false },
+          { category: 'MARC', hidden: false },
+        ],
         tags: {
           tagList: [],
         },

@@ -42,9 +42,11 @@ const model = {
   isSelected: true,
   isLoaded: true,
   isLoading: false,
-  visibilityData: {
-    isHidden: false,
-  },
+  visibility: [
+    { category: 'PF', hidden: false, reason: '' },
+    { category: 'FTF', hidden: false, reason: '' },
+    { category: 'MARC', hidden: false, reason: '' },
+  ],
   customCoverages: [],
   coverageStatement: '',
   customEmbargoPeriod: {
@@ -77,10 +79,11 @@ const model = {
     proxy: {
       id: 'proxyId',
     },
-    visibilityData: {
-      isHidden: false,
-      reason: '',
-    },
+    visibility: [
+      { category: 'PF', hidden: false, reason: '' },
+      { category: 'FTF', hidden: false, reason: '' },
+      { category: 'MARC', hidden: false, reason: '' },
+    ],
   },
   data: {
     relationships: {
