@@ -12,6 +12,22 @@ export const RECORD_TYPES = {
 
 const RESOURCE_EXPORT_FIELDS = [
   {
+    value: 'titleProxiedUrl',
+    label: 'ui-eholdings.exportPackageResources.fields.title.proxiedUrl',
+  },
+  {
+    value: 'hideInPublicationFinder',
+    label: 'ui-eholdings.exportPackageResources.fields.title.hideInPublicationFinder'
+  },
+  {
+    value: 'hideInFullTextFinder',
+    label: 'ui-eholdings.exportPackageResources.fields.title.hideInFullTextFinder'
+  },
+  {
+    value: 'excludeFromMARCExport',
+    label: 'ui-eholdings.exportPackageResources.fields.title.excludeFromMARCExport'
+  },
+  {
     value: 'titleName',
     label: 'ui-eholdings.exportPackageResources.fields.title.titleName'
   },
@@ -34,10 +50,6 @@ const RESOURCE_EXPORT_FIELDS = [
   {
     value: 'titleHoldingsStatus',
     label: 'ui-eholdings.exportPackageResources.fields.title.holdingStatus'
-  },
-  {
-    value: 'titleShowToPatrons',
-    label: 'ui-eholdings.exportPackageResources.fields.title.showToPatron'
   },
   {
     value: 'managedCoverage',
@@ -64,7 +76,7 @@ const RESOURCE_EXPORT_FIELDS = [
     label: 'ui-eholdings.exportPackageResources.fields.title.proxy'
   },
   {
-    value: 'url',
+    value: 'titleUrl',
     label: 'ui-eholdings.exportPackageResources.fields.title.url'
   },
   {

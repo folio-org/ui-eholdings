@@ -155,6 +155,10 @@
     "exportPackageResources.fields.title.customLabel": "Custom label",
     "exportPackageResources.fields.title.agreements": "Agreements",
     "exportPackageResources.fields.title.notes": "Notes",
+    "exportPackageResources.fields.title.hideInPublicationFinder": "Hide in Publication Finder",
+    "exportPackageResources.fields.title.hideInFullTextFinder": "Hide in Full Text Finder",
+    "exportPackageResources.fields.title.excludeFromMARCExport": "Exclude from MARC export",
+    "exportPackageResources.fields.title.proxiedUrl": "Title Proxied URL",
 
     "exportPackageResources.fields.all": "Export all fields",
     "exportPackageResources.fields.selected": "Export selected fields",
