@@ -70,16 +70,19 @@ const model = {
     name: 'Title name',
     isTitleCustom: false,
   },
-  visibilityData: {
-    reason: '',
-    isHidden: false,
-  },
+  visibility: [
+    { category: 'PF', hidden: false, reason: '' },
+    { category: 'FTF', hidden: false, reason: '' },
+    { category: 'MARC', hidden: false, reason: '' },
+  ],
   package: {
     name: 'package-name',
     titleCount: 2,
-    visibilityData: {
-      isHidden: false,
-    },
+    visibility: [
+      { category: 'PF', hidden: false, reason: '' },
+      { category: 'FTF', hidden: false, reason: '' },
+      { category: 'MARC', hidden: false, reason: '' },
+    ],
     customCoverage: {
       beginCoverage: '2021-01-01',
       endCoverage: '2021-01-31',
@@ -242,7 +245,9 @@ describe('Given ResourceEditRoute', () => {
       fireEvent.submit(getByRole('button', { name: 'stripes-components.saveAndClose' }));
 
       expect(getByText('ui-eholdings.resource.customLabels')).toBeDefined();
-      expect(mockUpdateResource).toHaveBeenCalled();
+      expect(mockUpdateResource).toHaveBeenCalledWith(expect.objectContaining({
+        visibility: model.visibility,
+      }));
     });
   });
 

@@ -263,7 +263,11 @@ const resource = {
       embargoValue: 11,
     },
     publicationType: 'book',
-    visibilityData: { isHidden: false },
+    visibility: [
+      { category: 'PF', hidden: false, reason: '' },
+      { category: 'FTF', hidden: false, reason: '' },
+      { category: 'MARC', hidden: false, reason: '' },
+    ],
     tags: {
       tagList: [],
     },

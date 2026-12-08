@@ -286,7 +286,9 @@
     "resource.toast.isFreshlySaved": "Title was updated.",
     
     "resource.visibility": "Hide/exclude title",
-    "resource.visibilityData.isHidden": "(All titles in this package are hidden)",
+    "resource.visibility.infoPopover": "If checked, this title will be hidden/excluded in the specified application(s).",
+    "resource.visibility.infoPopover.buttonLabel": "Learn more",
+    "resource.visibility.setByPackage": "(Set by package)",
 
     "package-resource.coverageDates.savingWillRemove": "No date ranges set. Saving will remove custom coverage.",
 
