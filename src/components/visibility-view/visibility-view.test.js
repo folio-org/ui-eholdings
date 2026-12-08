@@ -81,16 +81,15 @@ describe('Given VisibilityView', () => {
     });
 
     it('should display the resource info popover with a new-tab learn-more link', () => {
-      const { getByTestId, getByText, getByRole } = renderVisibilityView({
+      const { getByText, getByRole } = renderVisibilityView({
         recordType: entityTypes.RESOURCE,
       });
 
-      fireEvent.click(getByTestId('resource-visibility-info-popover')
-        .querySelector('[data-test-info-popover-trigger]'));
+      fireEvent.click(getByRole('button', { name: 'info' }));
 
       expect(getByText('ui-eholdings.resource.visibility.infoPopover')).toBeInTheDocument();
 
-      const learnMoreLink = getByRole('link', {
+      const learnMoreLink = getByRole('button', {
         name: 'ui-eholdings.resource.visibility.infoPopover.buttonLabel',
       });
 

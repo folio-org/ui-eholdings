@@ -40,10 +40,10 @@ describe('Given VisibilityField', () => {
   });
 
   it('should render the label and visibility information popover', () => {
-    const { getByText, getByTestId } = renderVisibilityField();
+    const { getByText, getByRole } = renderVisibilityField();
 
     expect(getByText('ui-eholdings.resource.visibility')).toBeInTheDocument();
-    expect(getByTestId('resource-visibility-info-popover')).toBeInTheDocument();
+    expect(getByRole('button', { name: 'info' })).toBeInTheDocument();
   });
 
   it('should show inherited visibility as checked, disabled, and set by the package', () => {
