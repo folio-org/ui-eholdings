@@ -95,28 +95,49 @@ describe('Given ExportPackageResourcesModal', () => {
   });
 
   describe('when clicking export', () => {
-    it('should call doExport with correct data', () => {
-      useExportPackageTitle.mockImplementation(({ onSuccess }) => ({
-        doExport: mockDoExport.mockImplementation(() => onSuccess({})),
-      }));
+    describe('when selecting a specific set of fields', () => {
+      it('should call doExport with correct list of fields', () => {
+        useExportPackageTitle.mockImplementation(({ onSuccess }) => ({
+          doExport: mockDoExport.mockImplementation(() => onSuccess({})),
+        }));
 
-      const {
-        getByTestId,
-        getByText,
-      } = renderExportPackageResourcesModal();
+        const {
+          getByTestId,
+          getByText,
+        } = renderExportPackageResourcesModal();
 
-      fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.title.titleName'));
-      fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.providerName'));
-      fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.providerLevelToken'));
-      fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.title.customLabel'));
-      fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.packageLevelToken'));
-      fireEvent.click(getByTestId('export-button'));
+        fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.title.titleName'));
+        fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.providerName'));
+        fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.providerLevelToken'));
+        fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.title.customLabel'));
+        fireEvent.click(getByText('ui-eholdings.exportPackageResources.fields.package.packageLevelToken'));
+        fireEvent.click(getByTestId('export-button'));
 
-      expect(mockDoExport).toHaveBeenCalledWith({
-        recordId: 'record-id',
-        recordType: 'PACKAGE',
-        packageFields: ['providerName', 'providerLevelToken', 'packageLevelToken'],
-        titleFields: ['titleName', 'customValue1', 'customValue2', 'customValue3', 'customValue4', 'customValue5'],
+        expect(mockDoExport).toHaveBeenCalledWith({
+          recordId: 'record-id',
+          recordType: 'PACKAGE',
+          packageFields: ['providerName', 'providerLevelToken', 'packageLevelToken'],
+          titleFields: ['titleName', 'customValue1', 'customValue2', 'customValue3', 'customValue4', 'customValue5'],
+        });
+      });
+    });
+
+    describe('when selecting all fields', () => {
+      it('should call doExport with all fields', () => {
+        useExportPackageTitle.mockImplementation(({ onSuccess }) => ({
+          doExport: mockDoExport.mockImplementation(() => onSuccess({})),
+        }));
+
+        const { getByTestId } = renderExportPackageResourcesModal();
+
+        fireEvent.click(getByTestId('export-button'));
+
+        expect(mockDoExport).toHaveBeenCalledWith(expect.objectContaining({
+          recordId: 'record-id',
+          recordType: 'PACKAGE',
+          packageFields: ['providerLevelToken', 'packageLevelToken', 'providerName', 'providerId', 'packageName', 'packageId', 'packageType', 'packageContentType', 'packageHoldingsStatus', 'packageCustomCoverage', 'packageAutomaticallySelect', 'packageProxy', 'packageAccessStatusType', 'packageDisplayName', 'managedAlternativeNames', 'customAlternativeNames', 'managedDescription', 'customDescription', 'managedSubjects', 'customSubjects', 'packageAccess', 'packageUrl', 'hideInPublicationFinder', 'hideInFullTextFinder', 'excludeFromMARCExport', 'packageTags', 'packageAgreements', 'packageNotes'],
+          titleFields: ['titleName', 'alternateTitles', 'titleId', 'publicationType', 'titleType', 'titleHoldingsStatus', 'titleShowToPatrons', 'managedCoverage', 'managedEmbargo', 'customCoverage', 'customEmbargo', 'coverageStatement', 'titleProxy', 'url', 'titleAccessStatusType', 'titleTags', 'contributors', 'edition', 'publisher', 'ISSNPrint', 'ISSNOnline', 'ISBNPrint', 'ISBNOnline', 'subjects', 'peerReviewed', 'description', 'customValue1', 'customValue2', 'customValue3', 'customValue4', 'customValue5', 'titleAgreements', 'titleNotes'],
+        }));
       });
     });
   });

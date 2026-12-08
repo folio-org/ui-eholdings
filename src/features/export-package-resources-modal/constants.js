@@ -203,6 +203,14 @@ const PACKAGE_EXPORT_FIELDS = [
     label: 'ui-eholdings.exportPackageResources.fields.package.customDescription'
   },
   {
+    value: 'managedSubjects',
+    label: 'ui-eholdings.exportPackageResources.fields.package.managedSubjects'
+  },
+  {
+    value: 'customSubjects',
+    label: 'ui-eholdings.exportPackageResources.fields.package.customSubjects'
+  },
+  {
     value: 'packageAccess',
     label: 'ui-eholdings.exportPackageResources.fields.package.packageAccess'
   },

@@ -117,6 +117,8 @@
     "exportPackageResources.fields.package.customAlternativeNames": "Custom alternative names",
     "exportPackageResources.fields.package.managedDescription": "Managed description",
     "exportPackageResources.fields.package.customDescription": "Custom description",
+    "exportPackageResources.fields.package.managedSubjects": "Managed subjects",
+    "exportPackageResources.fields.package.customSubjects": "Custom subjects",
     "exportPackageResources.fields.package.packageAccess": "Package access",
     "exportPackageResources.fields.package.packageUrl": "Package URL",
     "exportPackageResources.fields.package.hideInPublicationFinder": "Hide in Publication Finder",
