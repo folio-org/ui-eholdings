@@ -16,7 +16,7 @@ import {
 import InternalLink from '../../../../internal-link';
 
 const formatSubjects = (subjects) => subjects
-  .map(subject => (typeof subject === 'string' ? subject : subject.subject))
+  .map(subject => (typeof subject === 'string' ? subject : subject.name))
   .join(';');
 
 const propTypes = {
@@ -30,9 +30,10 @@ const PackageInformation = ({
   model,
   onToggle,
 }) => {
-  const managedSubjects = model.managedSubjects || [];
-  const customSubjects = model.customSubjects || [];
-  const hasSubjects = managedSubjects.length > 0 || customSubjects.length > 0;
+  const subjects = model.subjects || [];
+  const managedSubjects = subjects.filter(subject => !subject.isCustom);
+  const customSubjects = subjects.filter(subject => subject.isCustom);
+  const hasSubjects = subjects.length > 0;
 
   return (
     <Accordion

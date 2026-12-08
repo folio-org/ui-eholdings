@@ -86,8 +86,7 @@ describe('Given PackageInformation', () => {
   it('should hide the subjects row when both subject fields are empty', () => {
     component = renderPackageInformation({
       model: {
-        managedSubjects: [],
-        customSubjects: [],
+        subjects: [],
       },
     });
 
@@ -98,8 +97,12 @@ describe('Given PackageInformation', () => {
   it('should display subjects in API order separated by semicolons without spaces', () => {
     component = renderPackageInformation({
       model: {
-        managedSubjects: ['Statistics', 'Mathematics'],
-        customSubjects: ['Open Access Resources', 'Data Science'],
+        subjects: [
+          { id: 1, name: 'Statistics', isCustom: false },
+          { id: 2, name: 'Open Access Resources', isCustom: true },
+          { id: 3, name: 'Mathematics', isCustom: false },
+          { id: 4, name: 'Data Science', isCustom: true },
+        ],
       },
     });
 
@@ -108,8 +111,8 @@ describe('Given PackageInformation', () => {
   });
 
   it.each([
-    [{ managedSubjects: ['Mathematics'], customSubjects: [] }, 'Mathematics', 'NoValue'],
-    [{ managedSubjects: [], customSubjects: ['Data Science'] }, 'NoValue', 'Data Science'],
+    [{ subjects: [{ name: 'Mathematics', isCustom: false }] }, 'Mathematics', 'NoValue'],
+    [{ subjects: [{ name: 'Data Science', isCustom: true }] }, 'NoValue', 'Data Science'],
   ])(
     'should display NoValue for the empty subject field when its sibling has values',
     (subjects, managed, custom) => {
@@ -123,12 +126,15 @@ describe('Given PackageInformation', () => {
   );
 
   it('should display all subject values when a field has 100 values', () => {
-    const managedSubjects = Array.from({ length: 100 }, (_, index) => `Subject ${index + 1}`);
-    const expectedSubjects = managedSubjects.join(';');
+    const subjects = Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1,
+      name: `Subject ${index + 1}`,
+      isCustom: false,
+    }));
+    const expectedSubjects = subjects.map(({ name }) => name).join(';');
     component = renderPackageInformation({
       model: {
-        managedSubjects,
-        customSubjects: [],
+        subjects,
       },
     });
 
