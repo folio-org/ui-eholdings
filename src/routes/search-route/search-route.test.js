@@ -98,9 +98,11 @@ const recordBySearchType = {
     isSelected: true,
     selectedCount: 1,
     titleCount: 2,
-    visibilityData: {
-      isHidden: false,
-    },
+    visibility: [
+      { category: 'PF', hidden: false },
+      { category: 'FTF', hidden: false },
+      { category: 'MARC', hidden: false },
+    ],
   },
   [searchTypes.TITLES]: {
     id: 'title-id',

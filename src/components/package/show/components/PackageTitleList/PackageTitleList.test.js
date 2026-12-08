@@ -37,9 +37,11 @@ const records = [
       tags: {
         tagList: ['testtag'],
       },
-      visibilityData: {
-        isHidden: true,
-      },
+      visibility: [
+        { category: 'PF', hidden: true },
+        { category: 'FTF', hidden: false },
+        { category: 'MARC', hidden: false },
+      ],
     },
     included: [],
   },

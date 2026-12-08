@@ -196,6 +196,8 @@
     "package.packageSettings": "Package settings",
     "package.packageSettings.notSelected": "Not shown to patrons",
     "package.packageType": "Package type",
+    "package.managedSubjects": "Managed subjects",
+    "package.customSubjects": "Custom subjects",
     "package.partiallySelected": "{ selectedCount } of { titleCount } titles selected",
     "package.provider": "Provider",
     "package.resultsNotFoundForQuery": "No packages found for \"{ query }\". Please check your spelling and filters.",
@@ -284,7 +286,9 @@
     "resource.toast.isFreshlySaved": "Title was updated.",
     
     "resource.visibility": "Hide/exclude title",
-    "resource.visibilityData.isHidden": "(All titles in this package are hidden)",
+    "resource.visibility.infoPopover": "If checked, this title will be hidden/excluded in the specified application(s).",
+    "resource.visibility.infoPopover.buttonLabel": "Learn more",
+    "resource.visibility.setByPackage": "(Set by package)",
 
     "package-resource.coverageDates.savingWillRemove": "No date ranges set. Saving will remove custom coverage.",
 
