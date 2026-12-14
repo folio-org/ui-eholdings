@@ -20,13 +20,20 @@ describe('Given ResourceSettings', () => {
     proxy: {
       id: 'proxy-id',
     },
-    visibilityData: {
-      isHidden: true,
-    },
+    visibility: [
+      { category: 'PF', hidden: false, reason: '' },
+      { category: 'FTF', hidden: false, reason: '' },
+      { category: 'MARC', hidden: false, reason: '' },
+    ],
     isCustom: true,
   };
 
   const defaultModel = {
+    visibility: [
+      { category: 'PF', hidden: false, reason: '' },
+      { category: 'FTF', hidden: false, reason: '' },
+      { category: 'MARC', hidden: false, reason: '' },
+    ],
     package: defaultPackage,
     update: {
       isPending: false,
@@ -42,7 +49,7 @@ describe('Given ResourceSettings', () => {
         initialValuesEqual={() => true}
         initialValues={{
           proxyId: 'proxy-id',
-          isVisible: true,
+          visibility: defaultModel.visibility,
         }}
         render={({ pristine, form: { reset } }) => (
           <form onSubmit={onSubmitMock}>
@@ -118,6 +125,29 @@ describe('Given ResourceSettings', () => {
     const { getByText } = renderResourceSettings();
 
     expect(getByText('Resource settings')).toBeDefined();
+  });
+
+  it('should show inherited application visibility as disabled', () => {
+    const { getByRole, getByText } = renderResourceSettings({
+      model: {
+        ...defaultModel,
+        package: {
+          ...defaultPackage,
+          visibility: [
+            { category: 'PF', hidden: true },
+            { category: 'FTF', hidden: false },
+            { category: 'MARC', hidden: false },
+          ],
+        },
+      },
+    });
+    const publicationFinderCheckbox = getByRole('checkbox', {
+      name: /ui-eholdings.visibility.PF/,
+    });
+
+    expect(publicationFinderCheckbox).toBeChecked();
+    expect(publicationFinderCheckbox).toBeDisabled();
+    expect(getByText('ui-eholdings.resource.visibility.setByPackage')).toBeInTheDocument();
   });
 
   describe('when selecting a proxy', () => {

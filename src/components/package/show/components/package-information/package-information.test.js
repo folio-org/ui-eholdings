@@ -83,6 +83,64 @@ describe('Given PackageInformation', () => {
     expect(component.getByText('NoValue')).toBeDefined();
   });
 
+  it('should hide the subjects row when both subject fields are empty', () => {
+    component = renderPackageInformation({
+      model: {
+        subjects: [],
+      },
+    });
+
+    expect(component.queryByTestId('package-details-managed-subjects')).toBeNull();
+    expect(component.queryByTestId('package-details-custom-subjects')).toBeNull();
+  });
+
+  it('should display subjects in API order separated by semicolons without spaces', () => {
+    component = renderPackageInformation({
+      model: {
+        subjects: [
+          { id: 1, name: 'Statistics', isCustom: false },
+          { id: 2, name: 'Open Access Resources', isCustom: true },
+          { id: 3, name: 'Mathematics', isCustom: false },
+          { id: 4, name: 'Data Science', isCustom: true },
+        ],
+      },
+    });
+
+    expect(component.getByTestId('package-details-managed-subjects').textContent).toBe('Statistics;Mathematics');
+    expect(component.getByTestId('package-details-custom-subjects').textContent).toBe('Open Access Resources;Data Science');
+  });
+
+  it.each([
+    [{ subjects: [{ name: 'Mathematics', isCustom: false }] }, 'Mathematics', 'NoValue'],
+    [{ subjects: [{ name: 'Data Science', isCustom: true }] }, 'NoValue', 'Data Science'],
+  ])(
+    'should display NoValue for the empty subject field when its sibling has values',
+    (subjects, managed, custom) => {
+      component = renderPackageInformation({
+        model: subjects,
+      });
+
+      expect(component.getByTestId('package-details-managed-subjects').textContent).toBe(managed);
+      expect(component.getByTestId('package-details-custom-subjects').textContent).toBe(custom);
+    }
+  );
+
+  it('should display all subject values when a field has 100 values', () => {
+    const subjects = Array.from({ length: 100 }, (_, index) => ({
+      id: index + 1,
+      name: `Subject ${index + 1}`,
+      isCustom: false,
+    }));
+    const expectedSubjects = subjects.map(({ name }) => name).join(';');
+    component = renderPackageInformation({
+      model: {
+        subjects,
+      },
+    });
+
+    expect(component.getByTestId('package-details-managed-subjects').textContent).toBe(expectedSubjects);
+  });
+
   describe('when package does not have content type', () => {
     it('should not display content type', () => {
       component = renderPackageInformation({

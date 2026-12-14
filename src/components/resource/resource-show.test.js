@@ -156,10 +156,19 @@ const renderResourceShow = ({
           package: {
             name: 'package-name',
             titleCount: 2,
-            visibilityData: {
+            visibility: [{
+              category: 'PF',
               hidden: false,
               reason: '',
-            },
+            }, {
+              category: 'FTF',
+              hidden: false,
+              reason: '',
+            }, {
+              category: 'MARC',
+              hidden: false,
+              reason: '',
+            }],
           },
           visibility: [{
             category: 'PF',
