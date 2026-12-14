@@ -54,6 +54,7 @@
 * Update search UX for visuals and Reset All button (UIEH-1545, UIEH-1554)
 * Package export - Include subjects in the export. (UIEH-1552)
 * eholdings export: Add additional title fields. (UIEH-1530)
+* Package+Title List, Provider Packages List - Remove "Hidden" label next to Selected status icon. (UIEH-1592)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 
