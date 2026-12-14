@@ -23,13 +23,7 @@ export default ({ usageConsolidationApi }) => (action$, state$) => {
       return usageConsolidationApi
         .postUsageConsolidation(state$.value.okapi, credentialsId, { data })
         .pipe(
-          map(response => postUsageConsolidationSuccess({
-            ...response,
-            attributes: {
-              ...response.attributes,
-              customerKey: data.attributes.customerKey,
-            },
-          })),
+          map(response => postUsageConsolidationSuccess(response)),
           catchError(errors => of(postUsageConsolidationFailure(errors)))
         );
     }),

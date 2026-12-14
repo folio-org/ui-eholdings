@@ -16,7 +16,6 @@ import {
   getUcCredentialsClientId,
   getUcCredentialsClientSecret,
   getUsageConsolidation,
-  getUsageConsolidationKey,
   patchUsageConsolidation,
   postUsageConsolidation,
   updateUcCredentials,
@@ -27,7 +26,6 @@ const fakeAction = { type: 'FAKE_ACTION' };
 jest.mock('../redux/actions', () => ({
   ...jest.requireActual('../redux/actions'),
   getUsageConsolidation: jest.fn(),
-  getUsageConsolidationKey: jest.fn(),
   patchUsageConsolidation: jest.fn(),
   postUsageConsolidation: jest.fn(),
   getCurrencies: jest.fn(),
@@ -70,9 +68,6 @@ const usageConsolidation = {
   isLoading: false,
   isLoaded: false,
   isFailed: false,
-  isKeyLoading: false,
-  isKeyLoaded: false,
-  isKeyFailed: false,
   hasSaved: false,
   data: {},
   errors: [],
@@ -91,9 +86,7 @@ const renderSettingsUsageConsolidationRoute = ({ harnessProps = {}, props = {} }
       {...harnessProps}
     >
       <SettingsUsageConsolidationRoute
-        clearUsageConsolidationErrors={noop}
         getUsageConsolidation={noop}
-        getUsageConsolidationKey={noop}
         patchUsageConsolidation={noop}
         postUsageConsolidation={noop}
         getCurrencies={noop}
@@ -111,7 +104,6 @@ describe('Given SettingsUsageConsolidationRoute', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getUsageConsolidation.mockClear().mockReturnValue(fakeAction);
-    getUsageConsolidationKey.mockClear().mockReturnValue(fakeAction);
     patchUsageConsolidation.mockClear().mockReturnValue(fakeAction);
     postUsageConsolidation.mockClear().mockReturnValue(fakeAction);
     getCurrencies.mockClear().mockReturnValue(fakeAction);
@@ -184,30 +176,6 @@ describe('Given SettingsUsageConsolidationRoute', () => {
     });
   });
 
-  describe('when usage consolidation is loaded', () => {
-    it('should handle getUsageConsolidationKey', async () => {
-      await act(async () => {
-        await renderSettingsUsageConsolidationRoute({
-          props: { getUsageConsolidationKey },
-          harnessProps: {
-            storeInitialState: {
-              data: {
-                currencies,
-                ucCredentials,
-                usageConsolidation: {
-                  ...usageConsolidation,
-                  isLoaded: true,
-                },
-              },
-            },
-          },
-        });
-      });
-
-      expect(getUsageConsolidationKey).toHaveBeenCalled();
-    });
-  });
-
   describe('when the form was filled and click on save button', () => {
     describe('when ucCredentials is not present', () => {
       it('should handle updateUcCredentials', async () => {
@@ -221,7 +189,6 @@ describe('Given SettingsUsageConsolidationRoute', () => {
 
         fireEvent.change(getByTestId('field-clientId'), { target: { value: '***' } });
         fireEvent.change(getByTestId('field-clientSecret'), { target: { value: '***' } });
-        fireEvent.change(getByTestId('field-customerKey'), { target: { value: '123' } });
         fireEvent.change(getByTestId('field-currency'), { target: { value: 'AFN' } });
         fireEvent.click(getByTestId('settings-form-save-button'));
 
@@ -257,7 +224,6 @@ describe('Given SettingsUsageConsolidationRoute', () => {
           }).getByTestId;
         });
 
-        fireEvent.change(getByTestId('field-customerKey'), { target: { value: '123' } });
         fireEvent.change(getByTestId('field-currency'), { target: { value: 'AFN' } });
         fireEvent.click(getByTestId('settings-form-save-button'));
 
@@ -287,25 +253,25 @@ describe('Given SettingsUsageConsolidationRoute', () => {
                       clientSecret,
                     },
                   },
-                  usageConsolidation: {
-                    ...usageConsolidation,
-                    data: {
-                      customerKey: '123',
-                    },
-                  },
+                  usageConsolidation,
                 },
               },
             },
           }).getByTestId;
         });
 
-        fireEvent.change(getByTestId('field-customerKey'), { target: { value: '123' } });
         fireEvent.change(getByTestId('field-clientId'), { target: { value: clientId } });
         fireEvent.change(getByTestId('field-clientSecret'), { target: { value: clientSecret } });
         fireEvent.change(getByTestId('field-currency'), { target: { value: 'AFN' } });
         fireEvent.click(getByTestId('settings-form-save-button'));
 
-        expect(postUsageConsolidation).toHaveBeenCalled();
+        expect(postUsageConsolidation).toHaveBeenCalledWith(expect.objectContaining({
+          data: {
+            type: 'ucSettings',
+            attributes: expect.objectContaining({ currency: 'AFN' }),
+          },
+        }));
+        expect(postUsageConsolidation.mock.calls[0][0].data.attributes).not.toHaveProperty('customerKey');
       });
     });
 
@@ -335,7 +301,6 @@ describe('Given SettingsUsageConsolidationRoute', () => {
                     ...usageConsolidation,
                     data: {
                       credentialsId: 'id',
-                      customerKey: '123',
                     },
                   },
                 },
@@ -344,13 +309,19 @@ describe('Given SettingsUsageConsolidationRoute', () => {
           }).getByTestId;
         });
 
-        fireEvent.change(getByTestId('field-customerKey'), { target: { value: '123' } });
         fireEvent.change(getByTestId('field-clientId'), { target: { value: clientId } });
         fireEvent.change(getByTestId('field-clientSecret'), { target: { value: clientSecret } });
         fireEvent.change(getByTestId('field-currency'), { target: { value: 'AFN' } });
         fireEvent.click(getByTestId('settings-form-save-button'));
 
-        expect(patchUsageConsolidation).toHaveBeenCalled();
+        expect(patchUsageConsolidation).toHaveBeenCalledWith({
+          credentialsId: 'id',
+          data: {
+            type: 'ucSettings',
+            attributes: expect.objectContaining({ currency: 'AFN' }),
+          },
+        });
+        expect(patchUsageConsolidation.mock.calls[0][0].data.attributes).not.toHaveProperty('customerKey');
       });
     });
   });

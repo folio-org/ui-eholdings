@@ -95,7 +95,7 @@
       }
     ],
     "okapiInterfaces": {
-      "eholdings": "4.0 5.0",
+      "eholdings": "5.0",
       "tags": "1.0"
     },
     "optionalOkapiInterfaces": {
@@ -327,7 +327,6 @@
         "subPermissions": [
           "ui-eholdings.settings.kb.view",
           "kb-ebsco.kb-credentials.uc.item.get",
-          "kb-ebsco.kb-credentials.uc.key.item.get",
           "kb-ebsco.currencies.collection.get",
           "kb-ebsco.uc-credentials.item.get",
           "kb-ebsco.uc-credentials.client-id.get",

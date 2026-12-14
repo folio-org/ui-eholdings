@@ -243,15 +243,11 @@ const usageConsolidation = {
   data: {
     credentialsId: 'credentials-id',
     currency: 'currency',
-    customerKey: 'customer-key',
     platformType: 'platform-type',
     startMonth: 'January',
   },
   errors: [],
   isFailed: false,
-  isKeyFailed: false,
-  isKeyLoaded: false,
-  isKeyLoading: false,
   isLoaded: true,
   isLoading: false,
 };

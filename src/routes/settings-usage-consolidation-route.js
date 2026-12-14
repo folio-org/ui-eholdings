@@ -24,11 +24,9 @@ import View from '../components/settings/settings-usage-consolidation';
 import { selectPropFromData } from '../redux/selectors';
 import {
   clearUsageConsolidation as clearUsageConsolidationAction,
-  clearUsageConsolidationErrors as clearUsageConsolidationErrorsAction,
   getUsageConsolidation as getUsageConsolidationAction,
   getUcCredentialsClientId as getUcCredentialsClientIdAction,
   getUcCredentialsClientSecret as getUcCredentialsClientSecretAction,
-  getUsageConsolidationKey as getUsageConsolidationKeyAction,
   patchUsageConsolidation as patchUsageConsolidationAction,
   postUsageConsolidation as postUsageConsolidationAction,
   getCurrencies as getCurrenciesAction,
@@ -45,7 +43,6 @@ import {
 
 const propTypes = {
   clearUsageConsolidation: PropTypes.func.isRequired,
-  clearUsageConsolidationErrors: PropTypes.func.isRequired,
   currencies: PropTypes.shape({
     errors: PropTypes.array.isRequired,
     isLoading: PropTypes.bool.isRequired,
@@ -56,7 +53,6 @@ const propTypes = {
   getUcCredentialsClientId: PropTypes.func.isRequired,
   getUcCredentialsClientSecret: PropTypes.func.isRequired,
   getUsageConsolidation: PropTypes.func.isRequired,
-  getUsageConsolidationKey: PropTypes.func.isRequired,
   history: ReactRouterPropTypes.history.isRequired,
   match: PropTypes.shape({
     params: PropTypes.shape({
@@ -72,14 +68,12 @@ const propTypes = {
 
 const SettingsUsageConsolidationRoute = ({
   clearUsageConsolidation,
-  clearUsageConsolidationErrors,
   currencies,
   getCurrencies,
   getUcCredentials,
   getUsageConsolidation,
   getUcCredentialsClientId,
   getUcCredentialsClientSecret,
-  getUsageConsolidationKey,
   match: { params: { kbId } },
   patchUsageConsolidation,
   postUsageConsolidation,
@@ -96,8 +90,6 @@ const SettingsUsageConsolidationRoute = ({
   const {
     data: usageConsolidationData,
     isLoading,
-    isLoaded,
-    isFailed,
   } = usageConsolidation;
 
   const hasPermToView = stripes.hasPerm('ui-eholdings.settings.usage-consolidation.view');
@@ -136,12 +128,6 @@ const SettingsUsageConsolidationRoute = ({
   }, [getUsageConsolidation, kbId, usageConsolidationWasCleared]);
 
   useEffect(() => {
-    if (usageConsolidationWasCleared[kbId] && isLoaded && !isFailed) {
-      getUsageConsolidationKey(kbId);
-    }
-  }, [getUsageConsolidationKey, kbId, isLoaded, isFailed, usageConsolidationWasCleared]);
-
-  useEffect(() => {
     if (!hasPermToView) {
       return;
     }
@@ -164,10 +150,6 @@ const SettingsUsageConsolidationRoute = ({
       startMonth: updatedData.startMonth,
     };
 
-    if (usageConsolidationData.customerKey !== updatedData.customerKey) {
-      attributes.customerKey = updatedData.customerKey;
-    }
-
     const data = {
       type: 'ucSettings',
       attributes,
@@ -178,7 +160,7 @@ const SettingsUsageConsolidationRoute = ({
     } else if (credentialsId) {
       patchUsageConsolidation({ data, credentialsId });
     }
-  }, [usageConsolidationData.customerKey, usageConsolidationData?.credentialsId, postUsageConsolidation, kbId, patchUsageConsolidation]);
+  }, [usageConsolidationData?.credentialsId, postUsageConsolidation, kbId, patchUsageConsolidation]);
 
   useEffect(() => {
     if (
@@ -231,7 +213,6 @@ const SettingsUsageConsolidationRoute = ({
             ucCredentials={ucCredentials}
             usageConsolidation={usageConsolidation}
             onSubmit={onSubmit}
-            clearUsageConsolidationErrors={clearUsageConsolidationErrors}
             currencies={currencies}
           />
         )
@@ -249,9 +230,7 @@ export default connect(
     ucCredentials: selectPropFromData(store, 'ucCredentials'),
   }), {
     clearUsageConsolidation: clearUsageConsolidationAction,
-    clearUsageConsolidationErrors: clearUsageConsolidationErrorsAction,
     getUsageConsolidation: getUsageConsolidationAction,
-    getUsageConsolidationKey: getUsageConsolidationKeyAction,
     patchUsageConsolidation: patchUsageConsolidationAction,
     postUsageConsolidation: postUsageConsolidationAction,
     getCurrencies: getCurrenciesAction,
