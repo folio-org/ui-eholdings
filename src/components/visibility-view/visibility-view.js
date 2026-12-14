@@ -30,10 +30,7 @@ export const VisibilityView = ({
       {normalizeVisibility(visibility).map(visibilityOption => {
         const isSetByPackage = (
           recordType === entityTypes.RESOURCE
-          && (
-            visibilityOption.hidden
-            || isHiddenByPackage(visibilityOption.category, packageVisibility)
-          )
+          && isHiddenByPackage(visibilityOption.category, packageVisibility)
         );
 
         return (
