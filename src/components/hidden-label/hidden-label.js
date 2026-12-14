@@ -37,8 +37,7 @@ export const HiddenLabel = ({
       {({ ref, ariaIds }) => (
         <span
           ref={ref}
-          aria-labelledby={labelId}
-          aria-describedby={ariaIds.text}
+          aria-labelledby={ariaIds.text}
         >
           <Icon icon="eye-closed">
             {showLabel ? (
