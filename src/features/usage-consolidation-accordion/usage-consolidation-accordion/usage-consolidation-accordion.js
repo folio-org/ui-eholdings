@@ -16,6 +16,7 @@ import {
 } from '@folio/stripes/components';
 
 import Toaster from '../../../components/toaster';
+import { useUserUcStatus } from '../../../hooks';
 import UsageConsolidationFilters from '../usage-consolidation-filters';
 import UsageConsolidationContentPackage from '../usage-consolidation-content-package';
 import UsageConsolidationContentTitle from '../usage-consolidation-content-title';
@@ -28,6 +29,8 @@ import {
 } from '../../../constants';
 
 import styles from './usage-consolidation-accordion.css';
+
+const UC_NOT_ENABLED_REASON = 'notEnabled';
 
 const propTypes = {
   costPerUseData: costPerUse.CostPerUseReduxStateShape.isRequired,
@@ -75,12 +78,26 @@ const UsageConsolidationAccordion = ({
   const [filterData, setFilterData] = useState(filtersInitialState);
 
   const canViewUsageConsolidation = stripes.hasPerm('ui-eholdings.costperuse.view');
+  const connectionStatus = useUserUcStatus({ enabled: canViewUsageConsolidation });
+  const isConnected = connectionStatus.data?.connected === true;
+  const isNotSetUp = connectionStatus.data?.reason === UC_NOT_ENABLED_REASON;
+  // without the status (e.g. a backend that has no status endpoint), fall back to loading the settings
+  const isStatusUnavailable = connectionStatus.isError && !connectionStatus.data;
+  // loading the settings asks EBSCO for the metric type: only worth it when the connection works
+  const shouldLoadSettings = canViewUsageConsolidation && (isConnected || isStatusUnavailable);
+  const hasSettings = Boolean(usageConsolidation.data?.credentialsId);
+  const isSettingsLoadFailed = !usageConsolidation.isLoading
+    && !hasSettings
+    && usageConsolidation.errors?.length > 0;
+  // set up, but not working: the check failed, or it passed and loading the settings did not
+  const isNotConnected = (Boolean(connectionStatus.data) && !isConnected && !isNotSetUp)
+    || (isConnected && isSettingsLoadFailed);
 
   useEffect(() => {
-    if (canViewUsageConsolidation) {
+    if (shouldLoadSettings) {
       getUsageConsolidation();
     }
-  }, [canViewUsageConsolidation, getUsageConsolidation]);
+  }, [shouldLoadSettings, getUsageConsolidation]);
 
   const getToastErrors = () => {
     const { errors } = usageConsolidation;
@@ -219,12 +236,31 @@ const UsageConsolidationAccordion = ({
     return null;
   }
 
+  if (isNotConnected) {
+    // keep the accordion, so "Usage Consolidation is not working" is not taken for "no usage data"
+    return (
+      <div data-testid="usage-consolidation-accordion">
+        <Accordion
+          id={id}
+          label={getUsageConsolidationAccordionHeader()}
+          open={isOpen}
+          onToggle={onToggle}
+          headerProps={headerProps}
+        >
+          <div data-testid="usage-consolidation-not-connected">
+            <FormattedMessage id="ui-eholdings.usageConsolidation.notConnected" />
+          </div>
+        </Accordion>
+      </div>
+    );
+  }
+
   const usageConsolidationContent = isCostPerUseDataLoading
     ? <Spinner />
     : renderContent();
 
   return (
-    usageConsolidation.data?.credentialsId
+    shouldLoadSettings && hasSettings
       ? (
         <div data-testid="usage-consolidation-accordion">
           <Accordion

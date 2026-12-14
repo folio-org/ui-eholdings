@@ -1,8 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  omit,
-  isEqual,
-} from 'lodash';
+import { isEqual } from 'lodash';
 import PropTypes from 'prop-types';
 import {
   Form,
@@ -17,6 +14,7 @@ import {
   useStripes,
 } from '@folio/stripes/core';
 import {
+  MessageBanner,
   Select,
   TextField,
   dayjs,
@@ -36,37 +34,41 @@ import {
 import css from './settings-usage-consolidation.css';
 
 const propTypes = {
-  clearUsageConsolidationErrors: PropTypes.func.isRequired,
+  connectionFailure: PropTypes.oneOf(['authenticationFailed', 'verificationFailed']),
   currencies: PropTypes.shape({
     errors: PropTypes.array.isRequired,
     isLoading: PropTypes.bool.isRequired,
     items: PropTypes.array.isRequired,
   }),
+  isNotEnabled: PropTypes.bool,
   onSubmit: PropTypes.func.isRequired,
   ucCredentials: ucCredentialsReduxStateShape,
   usageConsolidation: ucReduxStateShape.UsageConsolidationReduxStateShape.isRequired,
 };
 
-const INVALID_CUSTOMER_KEY_ERROR_MESSAGE = 'Invalid UC Credentials';
+const INVALID_UC_SETTINGS = 'Invalid UC Credentials';
 const INVALID_UC_CREDENTIALS = 'Invalid Usage Consolidation Credentials';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+const DEFAULT_CURRENCY = 'USD';
+const DEFAULT_START_MONTH = 'jan';
+
 const SettingsUsageConsolidation = ({
-  clearUsageConsolidationErrors,
+  connectionFailure,
   currencies,
+  isNotEnabled = false,
   ucCredentials,
   usageConsolidation,
   onSubmit,
 }) => {
-  const usageConsolidationWithoutKey = omit(usageConsolidation, 'isKeyLoading', 'isKeyLoaded', 'isKeyFailed');
   const [toasts, setToasts] = useState([]);
-  const prevUsageConsolidation = usePrevious(usageConsolidationWithoutKey);
+  const prevUsageConsolidation = usePrevious(usageConsolidation);
   const stripes = useStripes();
   const disabled = !stripes.hasPerm('ui-eholdings.settings.usage-consolidation.create-edit');
   const { formatMessage } = useIntl();
 
   useEffect(() => {
-    if (isEqual(usageConsolidationWithoutKey, prevUsageConsolidation)) return;
+    if (isEqual(usageConsolidation, prevUsageConsolidation)) return;
 
     if (usageConsolidation.hasSaved) {
       setToasts([{
@@ -77,13 +79,17 @@ const SettingsUsageConsolidation = ({
     }
 
     if (usageConsolidation.isFailed) {
+      const errorMessageId = usageConsolidation.errors[0]?.title === INVALID_UC_SETTINGS
+        ? 'ui-eholdings.settings.usageConsolidation.validation.invalid'
+        : 'ui-eholdings.settings.usageConsolidation.credentials.systemError';
+
       setToasts([{
         id: `settings-uc-${Date.now()}`,
-        message: <FormattedMessage id="ui-eholdings.settings.usageConsolidation.credentials.systemError" />,
+        message: <FormattedMessage id={errorMessageId} />,
         type: 'error',
       }]);
     }
-  }, [prevUsageConsolidation, usageConsolidation, usageConsolidationWithoutKey]);
+  }, [prevUsageConsolidation, usageConsolidation]);
 
   useEffect(() => {
     if (ucCredentials.isFailed) {
@@ -99,29 +105,14 @@ const SettingsUsageConsolidation = ({
     }
   }, [ucCredentials]);
 
-  const usageConsolidationIdLabel = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.id' });
   const usageConsolidationStartMonthLabel = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.startMonth' });
   const currencyLabel = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.currency' });
   const usageConsolidationPlatformTypeLabel = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.platformType' });
   const usageConsolidationClientId = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.clientId' });
   const usageConsolidationApiKey = formatMessage({ id: 'ui-eholdings.settings.usageConsolidation.apiKey' });
 
-  const customerKeyIsInvalid = usageConsolidation.errors[0]?.title === INVALID_CUSTOMER_KEY_ERROR_MESSAGE;
-
   const validate = values => {
     const errors = {};
-
-    if (customerKeyIsInvalid) {
-      errors.customerKey = (
-        <FormattedMessage id="ui-eholdings.settings.usageConsolidation.id.validation.invalid" />
-      );
-    }
-
-    if (!values.customerKey) {
-      errors.customerKey = (
-        <FormattedMessage id="ui-eholdings.settings.usageConsolidation.id.validation.empty" />
-      );
-    }
 
     if (!values.currency) {
       errors.currency = (
@@ -136,14 +127,6 @@ const SettingsUsageConsolidation = ({
     value: month.toLowerCase().substring(0, 3),
     label: dayjs.months()[index],
   }));
-
-  const parseUsageConsolidationId = value => {
-    if (customerKeyIsInvalid) {
-      clearUsageConsolidationErrors();
-    }
-
-    return value;
-  };
 
   const defaultCurrency = {
     value: '',
@@ -163,7 +146,14 @@ const SettingsUsageConsolidation = ({
     value: platformType,
   }));
 
-  let initialValues = usageConsolidation.data;
+  // there are no settings to show yet: offer the defaults, ready to be saved as they are
+  let initialValues = isNotEnabled
+    ? {
+      currency: stripes.currency || DEFAULT_CURRENCY,
+      platformType: platformTypes.ALL,
+      startMonth: DEFAULT_START_MONTH,
+    }
+    : usageConsolidation.data;
 
   if (ucCredentials.isPresent) {
     initialValues = {
@@ -185,21 +175,18 @@ const SettingsUsageConsolidation = ({
           title={<FormattedMessage id="ui-eholdings.settings.usageConsolidation" />}
           toasts={toasts}
           hasFooter={!disabled}
+          canSavePristine={isNotEnabled}
         >
-          <ShowHidePasswordField
-            id="eholdings-settings-usage-consolidation-id"
-            name="customerKey"
-            autoComplete="new-password"
-            required
-            label={usageConsolidationIdLabel}
-            aria-label={usageConsolidationIdLabel}
-            parse={parseUsageConsolidationId}
-            disabled={disabled}
-            showButtonLabel={<FormattedMessage id="ui-eholdings.settings.usageConsolidation.id.show" />}
-            hideButtonLabel={<FormattedMessage id="ui-eholdings.settings.usageConsolidation.id.hide" />}
-            showButton={usageConsolidation.isKeyLoaded}
-            data-testId="field-customerKey"
-          />
+          {connectionFailure && (
+            <div
+              className={css.connectionWarning}
+              data-testid="uc-connection-warning"
+            >
+              <MessageBanner type="warning">
+                <FormattedMessage id={`ui-eholdings.settings.usageConsolidation.status.${connectionFailure}`} />
+              </MessageBanner>
+            </div>
+          )}
           <ShowHidePasswordField
             id="eholdings-settings-usage-consolidation-client-id"
             name="clientId"

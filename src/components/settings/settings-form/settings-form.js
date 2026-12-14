@@ -19,6 +19,7 @@ import css from './settings-form.css';
 
 export default class SettingsForm extends Component {
   static propTypes = {
+    canSavePristine: PropTypes.bool,
     children: PropTypes.node,
     formState: PropTypes.shape({
       form: PropTypes.object,
@@ -43,6 +44,7 @@ export default class SettingsForm extends Component {
         invalid,
         pristine,
       },
+      canSavePristine,
       updateIsPending,
     } = this.props;
 
@@ -64,7 +66,7 @@ export default class SettingsForm extends Component {
         buttonStyle="primary mega"
         data-test-eholdings-settings-form-save-button
         data-testid="settings-form-save-button"
-        disabled={updateIsPending || invalid || pristine}
+        disabled={updateIsPending || invalid || (pristine && !canSavePristine)}
         marginBottom0
         type="submit"
       >
@@ -89,6 +91,7 @@ export default class SettingsForm extends Component {
       lastMenu,
       id,
       hasFooter,
+      canSavePristine,
       ...formProps
     } = this.props;
 
