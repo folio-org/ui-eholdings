@@ -57,9 +57,6 @@ const model = {
     errors: [],
     isRejected: false,
   },
-  visibilityData: {
-    isHidden: false,
-  },
 };
 
 const proxyTypes = {

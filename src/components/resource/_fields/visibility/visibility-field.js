@@ -1,13 +1,16 @@
 import PropTypes from 'prop-types';
 import { Field } from 'react-final-form';
 import { FormattedMessage } from 'react-intl';
-import { Headline, RadioButton } from '@folio/stripes/components';
+import { Checkbox, Headline } from '@folio/stripes/components';
 
 import fieldsetStyles from '../../../fieldset-styles.css';
+import VisibilityLabel from '../../../visibility-label/visibility-label';
+import {
+  isHiddenByPackage,
+  VISIBILITY_CATEGORIES,
+} from '../../../../utils/visibility';
 
-const VisibilityField = ({ disabled = false }) => {
-  const disabledReason = typeof disabled === 'boolean' ? '' : disabled;
-
+const VisibilityField = ({ packageVisibility = [] }) => {
   return (
     <fieldset
       data-test-eholdings-resource-visibility-field
@@ -18,44 +21,39 @@ const VisibilityField = ({ disabled = false }) => {
         tag="legend"
         className={fieldsetStyles.label}
       >
-        <FormattedMessage id="ui-eholdings.label.showToPatrons" />
+        <VisibilityLabel />
       </Headline>
+      {VISIBILITY_CATEGORIES.map((category, index) => {
+        const isSetByPackage = isHiddenByPackage(category, packageVisibility);
 
-      <Field
-        component={RadioButton}
-        disabled={!!disabled}
-        format={value => value?.toString()}
-        label={<FormattedMessage id="ui-eholdings.yes" />}
-        name="isVisible"
-        parse={value => value === 'true'}
-        type="radio"
-        value="true"
-      />
-
-      <Field
-        component={RadioButton}
-        disabled={!!disabled}
-        format={value => value?.toString()}
-        label={
-          <FormattedMessage
-            id="ui-eholdings.label.no.reason"
-            values={{ disabledReason }}
+        return (
+          <Field
+            key={category}
+            type="checkbox"
+            component={Checkbox}
+            disabled={isSetByPackage}
+            format={value => isSetByPackage || value}
+            label={(
+              <>
+                <FormattedMessage id={`ui-eholdings.visibility.${category}`} />
+                {isSetByPackage && (
+                  <span>
+                    {' '}
+                    <FormattedMessage id="ui-eholdings.resource.visibility.setByPackage" />
+                  </span>
+                )}
+              </>
+            )}
+            name={`visibility[${index}].hidden`}
           />
-        }
-        name="isVisible"
-        parse={value => value === 'true'}
-        type="radio"
-        value="false"
-      />
+        );
+      })}
     </fieldset>
   );
 };
 
 VisibilityField.propTypes = {
-  disabled: PropTypes.oneOfType([
-    PropTypes.bool,
-    PropTypes.node,
-  ]),
+  packageVisibility: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default VisibilityField;

@@ -11,6 +11,7 @@ class Package {
   contentType = '';
   selectedCount = 0;
   titleCount = 0;
+  subjects = [];
   customCoverage = {};
   visibility = [];
   resources = hasMany();

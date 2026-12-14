@@ -16,7 +16,6 @@ class Resource {
   managedEmbargoPeriod = {};
   customEmbargoPeriod = {};
   visibility = [];
-  visibilityData = {};
   coverageStatement = '';
   proxy = {};
   accessTypeId = null;
@@ -68,7 +67,6 @@ class Resource {
         managedEmbargoPeriod: this.managedEmbargoPeriod,
         customEmbargoPeriod: this.customEmbargoPeriod,
         visibility: this.visibility,
-        visibilityData: this.visibilityData,
         coverageStatement: this.coverageStatement,
         proxy: this.proxy,
         accessTypeId: this.accessTypeId,

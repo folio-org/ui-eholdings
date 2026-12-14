@@ -1,6 +1,7 @@
 import {
   render,
   cleanup,
+  fireEvent,
 } from '@folio/jest-config-stripes/testing-library/react';
 
 import Harness from '../../../test/jest/helpers/harness';
@@ -64,6 +65,39 @@ describe('Given VisibilityView', () => {
       });
 
       expect(getAllByText('ui-eholdings.visibility.setByPackage').length).toEqual(1);
+    });
+
+    it('should display package-inherited visibility on a resource', () => {
+      const { getByRole, getByText } = renderVisibilityView({
+        recordType: entityTypes.RESOURCE,
+        visibility: [{ category: 'PF', hidden: false, reason: '' }],
+        packageVisibility: [{ category: 'PF', hidden: true }],
+      });
+
+      expect(getByRole('checkbox', {
+        name: /ui-eholdings.visibility.PF/,
+      })).toBeChecked();
+      expect(getByText('ui-eholdings.visibility.setByPackage')).toBeInTheDocument();
+    });
+
+    it('should display the resource info popover with a new-tab learn-more link', () => {
+      const { getByText, getByRole } = renderVisibilityView({
+        recordType: entityTypes.RESOURCE,
+      });
+
+      fireEvent.click(getByRole('button', { name: 'info' }));
+
+      expect(getByText('ui-eholdings.resource.visibility.infoPopover')).toBeInTheDocument();
+
+      const learnMoreLink = getByRole('button', {
+        name: 'ui-eholdings.resource.visibility.infoPopover.buttonLabel',
+      });
+
+      expect(learnMoreLink).toHaveAttribute(
+        'href',
+        'https://connect.ebsco.com/s/article/Holdings-Management-Hiding-Titles-and-Packages-on-Publication-Finder?language=en_US',
+      );
+      expect(learnMoreLink).toHaveAttribute('target', '_blank');
     });
   });
 });

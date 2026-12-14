@@ -98,7 +98,7 @@ class ResourceEditRoute extends Component {
       customCoverages,
       customEmbargoPeriod,
       customUrl,
-      isVisible,
+      visibility,
       proxyId,
       accessTypeId,
       userDefinedField1,
@@ -116,7 +116,7 @@ class ResourceEditRoute extends Component {
       updateResource(Object.assign(model, {
         isSelected: false,
         customCoverages: [],
-        visibilityData: { isHidden: false },
+        visibility: [],
         identifiersList: [],
         identifiers: [],
         customStatement: '',
@@ -135,6 +135,7 @@ class ResourceEditRoute extends Component {
       updateResource(Object.assign(model, {
         customCoverages: [],
         isSelected: true,
+        visibility,
       }));
     } else {
       const newCustomCoverages = customCoverages.map((dateRange) => {
@@ -153,7 +154,7 @@ class ResourceEditRoute extends Component {
         customCoverages: newCustomCoverages,
         isSelected: values.isSelected,
         url: customUrl,
-        visibilityData: { isHidden: !isVisible },
+        visibility,
         coverageStatement,
         customEmbargoPeriod: customEmbargoPeriod?.[0] || defaultEmbargoPeriod,
         proxy: { id: proxyId },
