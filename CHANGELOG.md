@@ -51,6 +51,7 @@
 * Prevent identical requests to /eholdings/providers/ sent when viewing Package details pane. (UIEH-1589)
 * FE - View Package detail record: Show Managed and Custom Subjects. (UIEH-1551)
 * Edit Title + Package (aka Resources) Detail Record > Replace Show to patrons field with Hide/exclude title field. (UIEH-1516)
+* Update search UX for visuals and Reset All button (UIEH-1545, UIEH-1554)
 * Package export - Include subjects in the export. (UIEH-1552)
 * eholdings export: Add additional title fields. (UIEH-1530)
 
