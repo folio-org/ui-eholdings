@@ -9,7 +9,10 @@ import {
 } from '@folio/jest-config-stripes/testing-library/react';
 import { useOkapiKy } from '@folio/stripes/core';
 
-import { useUcStatus } from './use-uc-status';
+import {
+  useUcStatus,
+  useUserUcStatus,
+} from './use-uc-status';
 
 const credentialsId = 'credentials-id';
 
@@ -85,5 +88,40 @@ describe('Given useUcStatus', () => {
 
       expect(mockGet).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('Given useUserUcStatus', () => {
+  beforeEach(() => {
+    mockGet.mockReset();
+    useOkapiKy.mockClear().mockReturnValue({
+      extend: mockExtend,
+    });
+  });
+
+  const renderUseUserUcStatus = (props) => {
+    const queryClient = new QueryClient();
+    const wrapper = ({ children }) => (
+      <QueryClientProvider client={queryClient}>
+        {children}
+      </QueryClientProvider>
+    );
+
+    return renderHook(() => useUserUcStatus(props), { wrapper });
+  };
+
+  it('should request the status of the user\'s KB credentials', async () => {
+    respondWith({ type: 'ucStatus', attributes: { connected: false, reason: 'verificationFailed' } });
+
+    const { result } = renderUseUserUcStatus();
+
+    await waitFor(() => expect(result.current.data).toEqual({ connected: false, reason: 'verificationFailed' }));
+    expect(mockGet).toHaveBeenCalledWith('eholdings/uc/status');
+  });
+
+  it('should not send a request when disabled', () => {
+    renderUseUserUcStatus({ enabled: false });
+
+    expect(mockGet).not.toHaveBeenCalled();
   });
 });
