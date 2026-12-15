@@ -16,22 +16,31 @@ const makeCategory = (category, hidden) => {
   };
 };
 
+const id = 'my-id';
+const pfVisible = makeCategory(CATEGORIES.PF, false);
+const pfHidden = makeCategory(CATEGORIES.PF, true);
+const ftfVisible = makeCategory(CATEGORIES.FTF, false);
+const ftfHidden = makeCategory(CATEGORIES.FTF, true);
+const marcVisible = makeCategory(CATEGORIES.MARC, false);
+const marcHidden = makeCategory(CATEGORIES.MARC, true);
+
+const allVisible = [pfVisible, ftfVisible, marcVisible];
+const allHidden = [pfHidden, ftfHidden, marcHidden];
+
+const renderHiddenLabel = (props = {}) => render((
+  <HiddenLabel
+    id={id}
+    visibility={[]}
+    showLabel
+    {...props}
+  />
+));
+
 describe('Given HiddenLabel', () => {
-  const id = 'my-id';
-  const pfVisible = makeCategory(CATEGORIES.PF, false);
-  const pfHidden = makeCategory(CATEGORIES.PF, true);
-  const ftfVisible = makeCategory(CATEGORIES.FTF, false);
-  const ftfHidden = makeCategory(CATEGORIES.FTF, true);
-  const marcVisible = makeCategory(CATEGORIES.MARC, false);
-  const marcHidden = makeCategory(CATEGORIES.MARC, true);
-
-  const allVisible = [pfVisible, ftfVisible, marcVisible];
-  const allHidden = [pfHidden, ftfHidden, marcHidden];
-
   describe('basic rendering', () => {
     describe('when an empty argument is passed in', () => {
       it('does not render', () => {
-        const { queryByText } = render(<HiddenLabel visibility={[]} id={id} />);
+        const { queryByText } = renderHiddenLabel();
 
         expect(queryByText('ui-eholdings.hidden')).not.toBeInTheDocument();
       });
@@ -39,7 +48,9 @@ describe('Given HiddenLabel', () => {
 
     describe('when all categories are visible', () => {
       it('does not render', () => {
-        const { queryByText } = render(<HiddenLabel visibility={allVisible} id={id} />);
+        const { queryByText } = renderHiddenLabel({
+          visibility: allVisible,
+        });
 
         expect(queryByText('ui-eholdings.hidden')).not.toBeInTheDocument();
       });
@@ -47,7 +58,9 @@ describe('Given HiddenLabel', () => {
 
     describe('when at least one category is hidden', () => {
       it('does render', () => {
-        const { getByText } = render(<HiddenLabel visibility={allHidden} id={id} />);
+        const { getByText } = renderHiddenLabel({
+          visibility: allHidden,
+        });
 
         expect(getByText('ui-eholdings.hidden')).toBeInTheDocument();
       });
@@ -57,7 +70,9 @@ describe('Given HiddenLabel', () => {
   describe('tooltip messages', () => {
     describe('when one category is hidden', () => {
       it('renders the appropriate message', () => {
-        const { getByRole } = render(<HiddenLabel visibility={[pfHidden, ftfVisible, marcVisible]} id={id} />);
+        const { getByRole } = renderHiddenLabel({
+          visibility: [pfHidden, ftfVisible, marcVisible],
+        });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.hiddenSingleCategory');
       });
@@ -65,7 +80,9 @@ describe('Given HiddenLabel', () => {
 
     describe('when two categories are hidden', () => {
       it('renders the appropriate message', () => {
-        const { getByRole } = render(<HiddenLabel visibility={[pfHidden, ftfHidden, marcVisible]} id={id} />);
+        const { getByRole } = renderHiddenLabel({
+          visibility: [pfHidden, ftfHidden, marcVisible],
+        });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.hiddenDualCategories');
       });
@@ -73,9 +90,22 @@ describe('Given HiddenLabel', () => {
 
     describe('when three categories are hidden', () => {
       it('renders the appropriate message', () => {
-        const { getByRole } = render(<HiddenLabel visibility={allHidden} id={id} />);
+        const { getByRole } = renderHiddenLabel({
+          visibility: allHidden,
+        });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.hiddenTripleCategories');
+      });
+    });
+
+    describe('when showLabel prop is false', () => {
+      it('should not display the label text', () => {
+        const { queryByText } = renderHiddenLabel({
+          visibility: allHidden,
+          showLabel: false,
+        });
+
+        expect(queryByText('ui-eholdings.hidden')).not.toBeInTheDocument();
       });
     });
   });

@@ -52,6 +52,10 @@
 * FE - View Package detail record: Show Managed and Custom Subjects. (UIEH-1551)
 * Edit Title + Package (aka Resources) Detail Record > Replace Show to patrons field with Hide/exclude title field. (UIEH-1516)
 * Update search UX for visuals and Reset All button (UIEH-1545, UIEH-1554)
+* Package export - Include subjects in the export. (UIEH-1552)
+* eholdings export: Add additional title fields. (UIEH-1530)
+* Package+Title List, Provider Packages List - Remove "Hidden" label next to Selected status icon. (UIEH-1592)
+* Settings > eholdings app > Access status types - Allow a user to delete access status types assigned to a package/title+package. (UIEH-1513)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 

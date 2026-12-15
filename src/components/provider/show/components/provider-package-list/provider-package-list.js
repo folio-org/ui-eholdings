@@ -71,7 +71,7 @@ const ProviderPackageList = ({
       return (
         <div className={styles.statusCellWrapper}>
           <SelectedLabel isSelected={item.attributes.isSelected} />
-          <HiddenLabel visibility={item.attributes.visibility} />
+          <HiddenLabel id={item.id} visibility={item.attributes.visibility} />
         </div>
       );
     },

@@ -87,7 +87,11 @@ const SearchPackageListItem = ({
             </span>
           }
 
-          <HiddenLabel id={item.id} visibility={item.visibility} />
+          <HiddenLabel
+            id={item.id}
+            visibility={item.visibility}
+            showLabel
+          />
 
           {(showTags && !isEmpty(item.tags.tagList)) && <TagsLabel tagList={item.tags.tagList} />}
         </div>
