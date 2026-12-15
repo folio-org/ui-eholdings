@@ -15,10 +15,17 @@ const visibility = [
   { category: 'MARC', hidden: false, reason: '' },
 ];
 
+const packageVisibility = [
+  { category: 'PF', hidden: false, reason: '' },
+  { category: 'FTF', hidden: false, reason: '' },
+  { category: 'MARC', hidden: false, reason: '' },
+];
+
 const renderVisibilityView = (props = {}) => render(
   <Harness>
     <VisibilityView
       visibility={visibility}
+      packageVisibility={packageVisibility}
       recordType="package"
       {...props}
     />
@@ -59,12 +66,12 @@ describe('Given VisibilityView', () => {
   });
 
   describe('when recordType is resource', () => {
-    it('should render (Set by package) message for hidden options', () => {
-      const { getAllByText } = renderVisibilityView({
+    it('should not render (Set by package) message for hidden options that are not set in package', () => {
+      const { queryAllByText } = renderVisibilityView({
         recordType: entityTypes.RESOURCE,
       });
 
-      expect(getAllByText('ui-eholdings.visibility.setByPackage').length).toEqual(1);
+      expect(queryAllByText('ui-eholdings.visibility.setByPackage').length).toEqual(0);
     });
 
     it('should display package-inherited visibility on a resource', () => {
