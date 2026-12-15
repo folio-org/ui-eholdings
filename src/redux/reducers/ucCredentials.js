@@ -100,6 +100,8 @@ const handlers = {
     isClientSecretFailed: true,
     errors: formatErrors(payload.errors),
   }),
+  // data holds the saved credentials: the ones being saved become data only once the save succeeds,
+  // so rejected credentials are never taken for saved ones
   [UPDATE_UC_CREDENTIALS]: (state, { payload }) => {
     const {
       attributes,
@@ -107,15 +109,18 @@ const handlers = {
 
     return {
       ...state,
-      data: attributes,
+      pendingData: attributes,
       isLoading: true,
       isFailed: false,
+      isUpdated: false,
       errors: [],
     };
   },
   [UPDATE_UC_CREDENTIALS_FAILURE]: (state, { payload }) => {
+    const { pendingData, ...rest } = state;
+
     return {
-      ...state,
+      ...rest,
       isLoading: false,
       isFailed: true,
       isUpdated: false,
@@ -123,8 +128,11 @@ const handlers = {
     };
   },
   [UPDATE_UC_CREDENTIALS_SUCCESS]: (state) => {
+    const { pendingData, ...rest } = state;
+
     return {
-      ...state,
+      ...rest,
+      data: pendingData ?? state.data,
       isLoading: false,
       isUpdated: true,
       isFailed: false,

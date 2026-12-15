@@ -53,6 +53,7 @@
 * Edit Title + Package (aka Resources) Detail Record > Replace Show to patrons field with Hide/exclude title field. (UIEH-1516)
 * Update search UX for visuals and Reset All button (UIEH-1545, UIEH-1554)
 * *BREAKING* Remove the Usage consolidation ID field from Usage Consolidation settings: the customer ID now comes from the KB credentials. Require `eholdings` `5.0` only and remove the `kb-ebsco.kb-credentials.uc.key.item.get` permission. (UIEH-1593)
+* Usage Consolidation settings: enable and disable Usage Consolidation for a knowledge base, save the API credentials separately from the knowledge base settings, and show the connection status. (UIEH-1594)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 

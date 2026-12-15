@@ -1,0 +1,13 @@
+@import '@folio/stripes-components/lib/variables';
+
+.connected {
+  fill: var(--success);
+}
+
+.notConnected {
+  fill: var(--warn);
+}
+
+.reason {
+  margin-top: var(--gutter-static-one-third);
+}

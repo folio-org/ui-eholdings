@@ -327,6 +327,7 @@
         "subPermissions": [
           "ui-eholdings.settings.kb.view",
           "kb-ebsco.kb-credentials.uc.item.get",
+          "kb-ebsco.kb-credentials.uc.status.item.get",
           "kb-ebsco.currencies.collection.get",
           "kb-ebsco.uc-credentials.item.get",
           "kb-ebsco.uc-credentials.client-id.get",
@@ -341,6 +342,7 @@
           "ui-eholdings.settings.usage-consolidation.view",
           "kb-ebsco.kb-credentials.uc.collection.post",
           "kb-ebsco.kb-credentials.uc.item.patch",
+          "kb-ebsco.kb-credentials.uc.item.delete",
           "kb-ebsco.uc-credentials.item.put"
         ]
       },
