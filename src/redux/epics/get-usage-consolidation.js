@@ -24,9 +24,7 @@ export default ({ usageConsolidationApi }) => (action$, state$) => {
         .getUsageConsolidation(state$.value.okapi, credentialId)
         .pipe(
           map(response => getUsageConsolidationSuccess(response)),
-          // the error is the response body, { errors: [...] }: pass it as is, like the POST and PATCH epics,
-          // so the reducer gets the backend's error titles (e.g. that Usage Consolidation is not enabled)
-          catchError(errors => of(getUsageConsolidationFailure(errors)))
+          catchError(errors => of(getUsageConsolidationFailure({ errors })))
         );
     }),
   );

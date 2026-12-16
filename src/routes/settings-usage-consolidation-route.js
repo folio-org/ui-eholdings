@@ -35,16 +35,11 @@ import {
 } from '../redux/actions';
 import {
   usePrevious,
-  useUcSettingsDelete,
-  useUcStatus,
 } from '../hooks';
 import {
   usageConsolidation as ucReduxStateShape,
   ucCredentialsReduxStateShape,
 } from '../constants';
-
-const DEFAULT_CURRENCY = 'USD';
-const NOT_ENABLED_REASON = 'notEnabled';
 
 const propTypes = {
   clearUsageConsolidation: PropTypes.func.isRequired,
@@ -88,6 +83,7 @@ const SettingsUsageConsolidationRoute = ({
   history,
 }) => {
   const intl = useIntl();
+  const [formData, setFormData] = useState({});
   const [usageConsolidationWasCleared, setUsageConsolidationWasCleared] = useState({});
   const prevKbId = usePrevious(kbId);
   const stripes = useStripes();
@@ -97,45 +93,6 @@ const SettingsUsageConsolidationRoute = ({
   } = usageConsolidation;
 
   const hasPermToView = stripes.hasPerm('ui-eholdings.settings.usage-consolidation.view');
-  const hasUcSettings = Boolean(usageConsolidationData?.credentialsId);
-  // Usage Consolidation counts as enabled for the KB only when the status says it is connected:
-  // only then are the KB settings loaded and shown. Until then the page offers Enable,
-  // and the status reason says why it is not connected
-  const connectionStatus = useUcStatus({
-    credentialsId: kbId,
-    enabled: hasPermToView,
-  });
-  const isConnected = Boolean(connectionStatus.data?.connected);
-  const isCheckingStatus = connectionStatus.isLoading && !connectionStatus.data;
-  const isStatusUnavailable = connectionStatus.isError && !connectionStatus.data;
-  const isEnabled = isConnected && hasUcSettings;
-  const refetchConnectionStatus = connectionStatus.refetch;
-  const prevHasSaved = usePrevious(usageConsolidation.hasSaved);
-  const prevCredentialsUpdated = usePrevious(ucCredentials.isUpdated);
-  const prevSettingsFailed = usePrevious(usageConsolidation.isFailed);
-  const prevCredentialsFailed = usePrevious(ucCredentials.isFailed);
-  const [isEnabling, setIsEnabling] = useState(false);
-  // the outcome of the last Disable, for its message: { succeeded, at }
-  const [disableResult, setDisableResult] = useState(null);
-  const {
-    deleteUcSettings,
-    isLoading: isDisabling,
-  } = useUcSettingsDelete({
-    onSuccess: () => {
-      setDisableResult({ succeeded: true, at: Date.now() });
-      // the status then says not enabled, and the page goes back to the API credentials and Enable
-      clearUsageConsolidation();
-      refetchConnectionStatus();
-    },
-    onError: () => setDisableResult({ succeeded: false, at: Date.now() }),
-  });
-  // the settings are loaded only when connected, so any failure to load them is an error
-  const isLoadFailed = isConnected
-    && !hasUcSettings
-    && !usageConsolidation.isFailed
-    && usageConsolidation.errors?.length > 0;
-  // connected, but the settings are not loaded yet: not the moment to offer Enable
-  const isLoadingSettings = isConnected && !hasUcSettings && !isLoadFailed;
 
   if (!hasPermToView) {
     history.push({
@@ -147,6 +104,7 @@ const SettingsUsageConsolidationRoute = ({
     const isNewPage = kbId !== prevKbId;
 
     if (isNewPage) {
+      setFormData({});
       setUsageConsolidationWasCleared({ [kbId]: false });
     }
   }, [kbId, prevKbId]);
@@ -164,10 +122,10 @@ const SettingsUsageConsolidationRoute = ({
   }, [kbId, usageConsolidation, usageConsolidationWasCleared]);
 
   useEffect(() => {
-    if (usageConsolidationWasCleared[kbId] && isConnected) {
+    if (usageConsolidationWasCleared[kbId]) {
       getUsageConsolidation(kbId);
     }
-  }, [getUsageConsolidation, isConnected, kbId, usageConsolidationWasCleared]);
+  }, [getUsageConsolidation, kbId, usageConsolidationWasCleared]);
 
   useEffect(() => {
     if (!hasPermToView) {
@@ -204,111 +162,44 @@ const SettingsUsageConsolidationRoute = ({
     }
   }, [usageConsolidationData?.credentialsId, postUsageConsolidation, kbId, patchUsageConsolidation]);
 
-  // the connection depends on both the API credentials and the KB settings: check it again after either is saved.
-  // While enabling, the check after the credentials are saved is made by the enable flow below
   useEffect(() => {
-    const settingsSaved = prevHasSaved === false && usageConsolidation.hasSaved;
-    const credentialsSaved = prevCredentialsUpdated === false && ucCredentials.isUpdated;
-
-    if (settingsSaved || (credentialsSaved && !isEnabling)) {
-      refetchConnectionStatus();
+    if (
+      usageConsolidationWasCleared[kbId] &&
+      ucCredentials.isUpdated &&
+      ucCredentials.isPresent &&
+      !isEmpty(formData)
+    ) {
+      updateUsageConsolidation(formData);
     }
-  }, [
-    isEnabling,
-    prevCredentialsUpdated,
-    prevHasSaved,
-    refetchConnectionStatus,
-    ucCredentials.isUpdated,
-    usageConsolidation.hasSaved,
-  ]);
+  }, [ucCredentials, formData, updateUsageConsolidation, usageConsolidationWasCleared, kbId]);
 
-  const onSubmitCredentials = ({ clientId, clientSecret }) => {
-    updateUcCredentials({
-      type: 'ucCredentials',
-      attributes: {
-        clientId,
-        clientSecret,
-      },
-    });
-  };
-
-  // enabling creates the settings of the KB with defaults: the backend checks them with EBSCO,
-  // and the admin can change them once the settings section is shown. The status is checked
-  // again after every save, and shows the settings section once it reports connected.
-  const createDefaultSettings = useCallback(() => {
-    postUsageConsolidation({
-      credentialsId: kbId,
-      data: {
-        type: 'ucSettings',
-        attributes: {
-          currency: stripes.currency || DEFAULT_CURRENCY,
-          platformType: 'all',
-          startMonth: 'jan',
-        },
-      },
-    });
-  }, [kbId, postUsageConsolidation, stripes.currency]);
-
-  const onEnable = (credentials) => {
+  const onSubmit = (params) => {
     const {
       clientId,
       clientSecret,
+    } = params;
+    const {
+      clientId: initialClientId,
+      clientSecret: initialClientSecret,
     } = ucCredentials.data;
-    const credentialsChanged = !ucCredentials.isPresent
-      || credentials.clientId !== clientId
-      || credentials.clientSecret !== clientSecret;
 
-    // Enable is offered only while the status says not enabled
-    setIsEnabling(true);
+    if (
+      clientId !== initialClientId ||
+      clientSecret !== initialClientSecret
+    ) {
+      updateUcCredentials({
+        type: 'ucCredentials',
+        attributes: {
+          clientId,
+          clientSecret,
+        },
+      });
 
-    if (credentialsChanged) {
-      // whether the KB has settings is known once the credentials are saved, see below
-      onSubmitCredentials(credentials);
+      setFormData(params);
     } else {
-      // the API credentials are present, so not enabled means the KB has no settings
-      createDefaultSettings();
+      updateUsageConsolidation(params);
     }
   };
-
-  useEffect(() => {
-    if (!isEnabling) return;
-
-    // with the API credentials saved, the status says whether the KB has settings: still not enabled
-    // means it has none, any other reason means it has (the check reached EBSCO)
-    if (prevCredentialsUpdated === false && ucCredentials.isUpdated) {
-      refetchConnectionStatus().then(({ data }) => {
-        if (data?.reason === NOT_ENABLED_REASON) {
-          createDefaultSettings();
-        } else {
-          setIsEnabling(false);
-        }
-      });
-    }
-
-    const enableFinished = (prevHasSaved === false && usageConsolidation.hasSaved)
-      || (prevSettingsFailed === false && usageConsolidation.isFailed)
-      || (prevCredentialsFailed === false && ucCredentials.isFailed);
-
-    if (enableFinished) {
-      setIsEnabling(false);
-    }
-  }, [
-    createDefaultSettings,
-    isEnabling,
-    prevCredentialsFailed,
-    prevCredentialsUpdated,
-    prevHasSaved,
-    prevSettingsFailed,
-    refetchConnectionStatus,
-    ucCredentials.isFailed,
-    ucCredentials.isUpdated,
-    usageConsolidation.hasSaved,
-    usageConsolidation.isFailed,
-  ]);
-
-  useEffect(() => {
-    setIsEnabling(false);
-  }, [kbId]);
 
   return (
     <TitleManager
@@ -321,18 +212,7 @@ const SettingsUsageConsolidationRoute = ({
           <View
             ucCredentials={ucCredentials}
             usageConsolidation={usageConsolidation}
-            connectionStatus={connectionStatus}
-            isCheckingStatus={isCheckingStatus || isLoadingSettings}
-            isEnabled={isEnabled}
-            isEnabling={isEnabling}
-            isLoadFailed={isLoadFailed}
-            isStatusUnavailable={isStatusUnavailable}
-            disableResult={disableResult}
-            isDisabling={isDisabling}
-            onDisable={() => deleteUcSettings(kbId)}
-            onEnable={onEnable}
-            onSubmit={updateUsageConsolidation}
-            onSubmitCredentials={onSubmitCredentials}
+            onSubmit={onSubmit}
             currencies={currencies}
           />
         )

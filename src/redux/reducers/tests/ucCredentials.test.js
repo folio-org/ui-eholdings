@@ -155,38 +155,7 @@ describe('ucCredentialsReducer', () => {
 
     expect(ucCredentialsReducer(state, action)).toEqual({
       ...state,
-      pendingData: {},
       isLoading: true,
-    });
-  });
-
-  describe('when the credentials being saved replace saved ones', () => {
-    const savedCredentials = { clientId: 'client-id', clientSecret: 'old-secret' };
-    const newCredentials = { clientId: 'client-id', clientSecret: 'new-secret' };
-    const saving = ucCredentialsReducer(
-      { ...state, isPresent: true, data: savedCredentials },
-      { type: UPDATE_UC_CREDENTIALS, payload: { attributes: newCredentials } },
-    );
-
-    it('should keep the saved credentials while saving', () => {
-      expect(saving.data).toEqual(savedCredentials);
-    });
-
-    it('should take the new credentials once saved', () => {
-      const saved = ucCredentialsReducer(saving, { type: UPDATE_UC_CREDENTIALS_SUCCESS });
-
-      expect(saved.data).toEqual(newCredentials);
-      expect(saved).not.toHaveProperty('pendingData');
-    });
-
-    it('should keep the saved credentials when the new ones are rejected', () => {
-      const rejected = ucCredentialsReducer(saving, {
-        type: UPDATE_UC_CREDENTIALS_FAILURE,
-        payload: { errors: ['error1'] },
-      });
-
-      expect(rejected.data).toEqual(savedCredentials);
-      expect(rejected).not.toHaveProperty('pendingData');
     });
   });
 

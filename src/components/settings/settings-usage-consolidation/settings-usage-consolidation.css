@@ -1,9 +1,3 @@
-.hint {
-  margin-top: 0;
-}
-
-.sectionHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.passwordField {
+  max-width: 50%;
 }

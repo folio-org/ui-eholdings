@@ -9,12 +9,15 @@ import {
 // as the check calls EBSCO
 const USER_STATUS_STALE_TIME = 30 * 1000;
 
-const useStatusQuery = ({
-  key,
-  path,
-  enabled,
-  staleTime = 0,
-}) => {
+/**
+ * Checks whether Usage Consolidation is set up for the KB credentials the user is assigned to,
+ * and can authenticate and reach EBSCO.
+ * `data` is the status attributes ({ connected, reason }), where reason is notEnabled when
+ * Usage Consolidation is not set up, or null before the status is known.
+ */
+export const useUserUcStatus = ({
+  enabled = true,
+} = {}) => {
   const [namespace] = useNamespace({ key: 'uc-status' });
   const ky = useOkapiKy().extend({
     headers: {
@@ -26,16 +29,15 @@ const useStatusQuery = ({
     data,
     isFetching,
     isError,
-    refetch,
   } = useQuery({
-    queryKey: [namespace, ...key],
+    queryKey: [namespace, 'user'],
     queryFn: async () => {
-      const response = await ky.get(path).json();
+      const response = await ky.get('eholdings/uc/status').json();
 
       return response.attributes;
     },
     enabled,
-    staleTime,
+    staleTime: USER_STATUS_STALE_TIME,
     // the check calls EBSCO: a failed check is a result to show, not a request to retry
     retry: false,
     refetchOnWindowFocus: false,
@@ -45,32 +47,5 @@ const useStatusQuery = ({
     data: data ?? null,
     isLoading: isFetching,
     isError,
-    refetch,
   };
 };
-
-/**
- * Checks whether Usage Consolidation is set up for the KB credentials and can authenticate and reach EBSCO.
- * `data` is the status attributes ({ connected, reason }), where reason is notEnabled when
- * Usage Consolidation is not set up, or null before the status is known.
- */
-export const useUcStatus = ({
-  credentialsId,
-  enabled = true,
-}) => useStatusQuery({
-  key: ['kb-credentials', credentialsId],
-  path: `eholdings/kb-credentials/${credentialsId}/uc/status`,
-  enabled: Boolean(credentialsId) && enabled,
-});
-
-/**
- * Like useUcStatus, for the KB credentials the user is assigned to, as record views use them.
- */
-export const useUserUcStatus = ({
-  enabled = true,
-} = {}) => useStatusQuery({
-  key: ['user'],
-  path: 'eholdings/uc/status',
-  enabled,
-  staleTime: USER_STATUS_STALE_TIME,
-});

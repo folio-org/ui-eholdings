@@ -2,10 +2,8 @@ import {
   GET_USAGE_CONSOLIDATION_FAILURE,
   GET_USAGE_CONSOLIDATION_SUCCESS,
   GET_USAGE_CONSOLIDATION,
-  POST_USAGE_CONSOLIDATION,
   POST_USAGE_CONSOLIDATION_FAILURE,
   POST_USAGE_CONSOLIDATION_SUCCESS,
-  PATCH_USAGE_CONSOLIDATION,
   PATCH_USAGE_CONSOLIDATION_FAILURE,
   PATCH_USAGE_CONSOLIDATION_SUCCESS,
   CLEAR_USAGE_CONSOLIDATION,
@@ -28,14 +26,6 @@ const handleError = (state, { payload }) => ({
   isFailed: true,
   hasSaved: false,
   errors: formatErrors(payload.errors),
-});
-
-// a new save starts with no result, so the next success or failure is a change to react to
-const handleSave = state => ({
-  ...state,
-  isFailed: false,
-  hasSaved: false,
-  errors: [],
 });
 
 const handlers = {
@@ -67,8 +57,6 @@ const handlers = {
     hasSaved: false,
     errors: formatErrors(payload.errors),
   }),
-  [POST_USAGE_CONSOLIDATION]: handleSave,
-  [PATCH_USAGE_CONSOLIDATION]: handleSave,
   [POST_USAGE_CONSOLIDATION_FAILURE]: handleError,
   [PATCH_USAGE_CONSOLIDATION_FAILURE]: handleError,
   [POST_USAGE_CONSOLIDATION_SUCCESS]: (state, { payload }) => {
