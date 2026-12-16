@@ -58,10 +58,10 @@ const PackageTitleList = ({
   const formatter = {
     [PACKAGE_TITLES_LIST_COLUMNS.STATUS]: item => {
       return (
-        <div className={styles.statusCellWrapper}>
+        <>
           <SelectedLabel isSelected={item.attributes.isSelected} />
           <HiddenLabel id={item.id} visibility={item.attributes.visibility} />
-        </div>
+        </>
       );
     },
     [PACKAGE_TITLES_LIST_COLUMNS.TITLE]: item => {
@@ -127,7 +127,7 @@ const PackageTitleList = ({
   };
 
   const columnWidths = useMemo(() => ({
-    [PACKAGE_TITLES_LIST_COLUMNS.STATUS]: '15%',
+    [PACKAGE_TITLES_LIST_COLUMNS.STATUS]: '12%',
     [PACKAGE_TITLES_LIST_COLUMNS.TITLE]: '25%',
     [PACKAGE_TITLES_LIST_COLUMNS.MANAGED_COVERAGE]: '16%',
     [PACKAGE_TITLES_LIST_COLUMNS.CUSTOM_COVERAGE]: '17%',

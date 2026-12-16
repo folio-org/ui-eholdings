@@ -1,7 +1,12 @@
 import { FormattedMessage } from 'react-intl';
 import PropTypes from 'prop-types';
 
-import { Icon, Tooltip } from '@folio/stripes/components';
+import {
+  Icon,
+  Tooltip,
+} from '@folio/stripes/components';
+
+import css from './hidden-label.css';
 
 const tooltipMessageIds = [null, 'ui-eholdings.hiddenSingleCategory', 'ui-eholdings.hiddenDualCategories', 'ui-eholdings.hiddenTripleCategories'];
 
@@ -38,6 +43,7 @@ export const HiddenLabel = ({
         <span
           ref={ref}
           aria-labelledby={ariaIds.text}
+          className={css.hiddenLabel}
         >
           <Icon icon="eye-closed">
             {showLabel ? (

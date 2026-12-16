@@ -69,10 +69,10 @@ const ProviderPackageList = ({
   const formatter = {
     [PROVIDER_PACKAGES_LIST_COLUMNS.STATUS]: item => {
       return (
-        <div className={styles.statusCellWrapper}>
+        <>
           <SelectedLabel isSelected={item.attributes.isSelected} />
           <HiddenLabel id={item.id} visibility={item.attributes.visibility} />
-        </div>
+        </>
       );
     },
     [PROVIDER_PACKAGES_LIST_COLUMNS.PACKAGE_NAME]: item => {
@@ -113,7 +113,7 @@ const ProviderPackageList = ({
   };
 
   const columnWidths = useMemo(() => ({
-    [PROVIDER_PACKAGES_LIST_COLUMNS.STATUS]: '17%',
+    [PROVIDER_PACKAGES_LIST_COLUMNS.STATUS]: '12%',
     [PROVIDER_PACKAGES_LIST_COLUMNS.PACKAGE_NAME]: '25%',
     [PROVIDER_PACKAGES_LIST_COLUMNS.SELECTED_COUNT]: '10%',
     [PROVIDER_PACKAGES_LIST_COLUMNS.TITLES_COUNT]: '10%',
