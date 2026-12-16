@@ -8,3 +8,6 @@ coverage
 /yarn-error.log
 yarn.lock
 junit.xml
+
+.stripesclirc
+stripes.config.local.js

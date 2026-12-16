@@ -283,10 +283,15 @@ const SettingsAccessStatusTypes = ({
         heading={<FormattedMessage id="ui-eholdings.settings.accessStatusTypes.delete" />}
         ariaLabel={intl.formatMessage({ id: 'ui-eholdings.settings.accessStatusTypes.delete' })}
         message={
-          <FormattedMessage
-            id="ui-eholdings.settings.accessStatusTypes.delete.description"
-            values={{ name: selectedStatusType?.attributes?.name || '' }}
-          />
+          selectedStatusType?.usageNumber
+            ? <FormattedMessage
+                id="ui-eholdings.settings.accessStatusTypes.delete.description.extended"
+                values={{ name: selectedStatusType?.attributes?.name || '', count: selectedStatusType?.usageNumber }}
+            />
+            : <FormattedMessage
+                id="ui-eholdings.settings.accessStatusTypes.delete.description"
+                values={{ name: selectedStatusType?.attributes?.name || '' }}
+            />
         }
         confirmLabel={<FormattedMessage id="ui-eholdings.settings.accessStatusTypes.delete.confirm" />}
         cancelLabel={<FormattedMessage id="ui-eholdings.settings.accessStatusTypes.delete.cancel" />}
