@@ -10,6 +10,7 @@ import {
 
 import SettingsUsageConsolidationRoute from './settings-usage-consolidation-route';
 import Harness from '../../test/jest/helpers/harness';
+import { useUcStatus } from '../hooks';
 import {
   getCurrencies,
   getUcCredentials,
@@ -34,6 +35,22 @@ jest.mock('../redux/actions', () => ({
   getUcCredentialsClientSecret: jest.fn(),
   updateUcCredentials: jest.fn(),
 }));
+
+jest.mock('../hooks', () => ({
+  ...jest.requireActual('../hooks'),
+  useUcStatus: jest.fn(),
+}));
+
+const connectedStatus = {
+  data: { connected: true },
+  isError: false,
+  isLoading: false,
+};
+const notEnabledStatus = {
+  data: { connected: false, reason: 'notEnabled' },
+  isError: false,
+  isLoading: false,
+};
 
 const currencies = {
   isLoading: false,
@@ -111,6 +128,7 @@ describe('Given SettingsUsageConsolidationRoute', () => {
     getUcCredentialsClientId.mockClear().mockReturnValue(fakeAction);
     getUcCredentialsClientSecret.mockClear().mockReturnValue(fakeAction);
     updateUcCredentials.mockClear().mockReturnValue(fakeAction);
+    useUcStatus.mockReset().mockReturnValue(connectedStatus);
   });
 
   afterEach(cleanup);
@@ -173,6 +191,108 @@ describe('Given SettingsUsageConsolidationRoute', () => {
       });
 
       expect(container.querySelector('.icon-spinner-ellipsis')).toBeDefined();
+    });
+  });
+
+  describe('when the Usage Consolidation status is being checked', () => {
+    it('should not show the form or load the settings', () => {
+      useUcStatus.mockReturnValue({ data: null, isError: false, isLoading: true });
+
+      const { queryByTestId } = renderSettingsUsageConsolidationRoute({});
+
+      expect(queryByTestId('field-currency')).toBeNull();
+      expect(getUsageConsolidation).not.toHaveBeenCalled();
+    });
+  });
+
+  describe.each([
+    ['connected', connectedStatus],
+    ['enabled but rejected by EBSCO', { ...connectedStatus, data: { connected: false, reason: 'authenticationFailed' } }],
+    ['unavailable', { data: null, isError: true, isLoading: false }],
+    ['unavailable with an outdated result', { ...notEnabledStatus, isError: true }],
+  ])('when Usage Consolidation status is %s', (_, status) => {
+    it('should load the settings and keep the save button inactive', () => {
+      useUcStatus.mockReturnValue(status);
+
+      const { getByTestId } = renderSettingsUsageConsolidationRoute({});
+
+      expect(getUsageConsolidation).toHaveBeenCalledTimes(1);
+      expect(getByTestId('settings-form-save-button')).toBeDisabled();
+    });
+  });
+
+  describe('when Usage Consolidation is not enabled', () => {
+    const savedCredentials = { clientId: '111', clientSecret: '222' };
+    const storeInitialState = {
+      data: {
+        currencies: {
+          ...currencies,
+          items: [...currencies.items, { attributes: { code: 'USD', description: 'US Dollar' } }],
+        },
+        ucCredentials: {
+          ...ucCredentials,
+          isPresent: true,
+          data: savedCredentials,
+        },
+        usageConsolidation,
+      },
+    };
+
+    beforeEach(() => {
+      useUcStatus.mockReturnValue(notEnabledStatus);
+    });
+
+    it('should show the default values without loading the settings', () => {
+      const { getByTestId } = renderSettingsUsageConsolidationRoute({ harnessProps: { storeInitialState } });
+
+      expect(getUsageConsolidation).not.toHaveBeenCalled();
+      expect(getByTestId('field-currency')).toHaveValue('USD');
+      expect(getByTestId('field-platformType')).toHaveValue('all');
+      expect(getByTestId('field-startMonth')).toHaveValue('jan');
+    });
+
+    it('should create the settings with the default values on save', () => {
+      const { getByTestId } = renderSettingsUsageConsolidationRoute({ harnessProps: { storeInitialState } });
+
+      expect(getByTestId('settings-form-save-button')).toBeEnabled();
+      fireEvent.click(getByTestId('settings-form-save-button'));
+
+      expect(updateUcCredentials).not.toHaveBeenCalled();
+      expect(patchUsageConsolidation).not.toHaveBeenCalled();
+      expect(postUsageConsolidation).toHaveBeenCalledTimes(1);
+      expect(postUsageConsolidation.mock.calls[0][0].data).toEqual({
+        type: 'ucSettings',
+        attributes: {
+          currency: 'USD',
+          platformType: 'all',
+          startMonth: 'jan',
+        },
+      });
+    });
+
+    it('should show the saved settings once they are created', () => {
+      const { getByTestId } = renderSettingsUsageConsolidationRoute({
+        harnessProps: {
+          storeInitialState: {
+            data: {
+              ...storeInitialState.data,
+              usageConsolidation: {
+                ...usageConsolidation,
+                isLoaded: true,
+                data: {
+                  credentialsId: 'id',
+                  currency: 'AFN',
+                  platformType: 'publisher',
+                  startMonth: 'feb',
+                },
+              },
+            },
+          },
+        },
+      });
+
+      expect(getByTestId('field-currency')).toHaveValue('AFN');
+      expect(getByTestId('settings-form-save-button')).toBeDisabled();
     });
   });
 

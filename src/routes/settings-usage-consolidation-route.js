@@ -35,11 +35,14 @@ import {
 } from '../redux/actions';
 import {
   usePrevious,
+  useUcStatus,
 } from '../hooks';
 import {
   usageConsolidation as ucReduxStateShape,
   ucCredentialsReduxStateShape,
 } from '../constants';
+
+const UC_NOT_ENABLED_REASON = 'notEnabled';
 
 const propTypes = {
   clearUsageConsolidation: PropTypes.func.isRequired,
@@ -94,6 +97,19 @@ const SettingsUsageConsolidationRoute = ({
 
   const hasPermToView = stripes.hasPerm('ui-eholdings.settings.usage-consolidation.view');
 
+  const {
+    data: ucStatus,
+    isError: isStatusFailed,
+    isLoading: isStatusLoading,
+  } = useUcStatus({
+    credentialsId: kbId,
+    enabled: hasPermToView,
+  });
+  // settings exist even when the connection to EBSCO does not work, and they are also loaded
+  // when the status is unavailable (e.g. a backend that has no status endpoint)
+  const hasNoSettings = !isStatusFailed && ucStatus?.reason === UC_NOT_ENABLED_REASON;
+  const shouldLoadSettings = !isStatusLoading && !hasNoSettings;
+
   if (!hasPermToView) {
     history.push({
       pathname: '/settings/eholdings',
@@ -122,10 +138,10 @@ const SettingsUsageConsolidationRoute = ({
   }, [kbId, usageConsolidation, usageConsolidationWasCleared]);
 
   useEffect(() => {
-    if (usageConsolidationWasCleared[kbId]) {
+    if (usageConsolidationWasCleared[kbId] && shouldLoadSettings) {
       getUsageConsolidation(kbId);
     }
-  }, [getUsageConsolidation, kbId, usageConsolidationWasCleared]);
+  }, [getUsageConsolidation, kbId, shouldLoadSettings, usageConsolidationWasCleared]);
 
   useEffect(() => {
     if (!hasPermToView) {
@@ -206,12 +222,13 @@ const SettingsUsageConsolidationRoute = ({
       page={intl.formatMessage({ id: 'ui-eholdings.label.settings' })}
       record={intl.formatMessage({ id: 'ui-eholdings.settings.usageConsolidation' })}
     >
-      {isLoading
+      {isLoading || isStatusLoading
         ? <Icon icon="spinner-ellipsis" />
         : (
           <View
             ucCredentials={ucCredentials}
             usageConsolidation={usageConsolidation}
+            isNotEnabled={hasNoSettings && !usageConsolidationData?.credentialsId}
             onSubmit={onSubmit}
             currencies={currencies}
           />

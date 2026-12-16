@@ -38,6 +38,7 @@ const propTypes = {
     isLoading: PropTypes.bool.isRequired,
     items: PropTypes.array.isRequired,
   }),
+  isNotEnabled: PropTypes.bool,
   onSubmit: PropTypes.func.isRequired,
   ucCredentials: ucCredentialsReduxStateShape,
   usageConsolidation: ucReduxStateShape.UsageConsolidationReduxStateShape.isRequired,
@@ -47,8 +48,12 @@ const INVALID_UC_SETTINGS = 'Invalid UC Credentials';
 const INVALID_UC_CREDENTIALS = 'Invalid Usage Consolidation Credentials';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+const DEFAULT_CURRENCY = 'USD';
+const DEFAULT_START_MONTH = 'jan';
+
 const SettingsUsageConsolidation = ({
   currencies,
+  isNotEnabled = false,
   ucCredentials,
   usageConsolidation,
   onSubmit,
@@ -138,7 +143,14 @@ const SettingsUsageConsolidation = ({
     value: platformType,
   }));
 
-  let initialValues = usageConsolidation.data;
+  // there are no settings to show yet: offer the defaults, ready to be saved as they are
+  let initialValues = isNotEnabled
+    ? {
+      currency: stripes.currency || DEFAULT_CURRENCY,
+      platformType: platformTypes.ALL,
+      startMonth: DEFAULT_START_MONTH,
+    }
+    : usageConsolidation.data;
 
   if (ucCredentials.isPresent) {
     initialValues = {
@@ -160,6 +172,7 @@ const SettingsUsageConsolidation = ({
           title={<FormattedMessage id="ui-eholdings.settings.usageConsolidation" />}
           toasts={toasts}
           hasFooter={!disabled}
+          canSavePristine={isNotEnabled}
         >
           <ShowHidePasswordField
             id="eholdings-settings-usage-consolidation-client-id"
