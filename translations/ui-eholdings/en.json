@@ -374,7 +374,7 @@
     "settings.accessStatusTypes.validation.duplicate": "Duplicate type. Please revise.",
     "settings.accessStatusTypes.delete": "Delete Access status type",
     "settings.accessStatusTypes.delete.description": "Are you sure you want to delete the access status type <strong>{name}</strong>?",
-    "settings.accessStatusTypes.delete.description.extended": "This access status type <strong>{name}</strong> will be removed from <strong>{count, number} {count, plural, one {record} other {records}}</strong>. Are you sure you want to delete this access status type",
+    "settings.accessStatusTypes.delete.description.extended": "This access status type <strong>{name}</strong> will be removed from <strong>{count, number} {count, plural, one {record} other {records}}</strong>. Are you sure you want to delete this access status type?",
     "settings.accessStatusTypes.delete.cancel": "Cancel",
     "settings.accessStatusTypes.delete.confirm": "Delete",
     "settings.accessStatusTypes.delete.toast": "The access status type {name} has been deleted.",
