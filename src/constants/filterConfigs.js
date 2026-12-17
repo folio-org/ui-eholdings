@@ -7,27 +7,6 @@ export const simpleOptions = (name, defaultValue, options) => options.map(({ lab
   isDefault: value === defaultValue,
 }));
 
-export const baseSortFilterConfig = {
-  name: 'sort',
-  label: <FormattedMessage id="ui-eholdings.label.sortOptions" />,
-};
-
-export const providerSortFilterConfig = {
-  ...baseSortFilterConfig,
-  options: simpleOptions('sort', 'relevance', [
-    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
-    { labelId: 'ui-eholdings.label.provider', value: 'name' }
-  ]),
-};
-
-export const packageSortFilterConfig = {
-  ...baseSortFilterConfig,
-  options: simpleOptions('sort', 'relevance', [
-    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
-    { labelId: 'ui-eholdings.label.package', value: 'name' }
-  ]),
-};
-
 export const selectionStatusFilterOptions = {
   ALL: 'all',
   TRUE: 'true',
@@ -57,13 +36,42 @@ export const FILTER_TYPES = {
   CHECKBOX: 'checkbox',
 };
 
+export const FILTER_OPTIONS_SOURCE = {
+  STATIC: 'static',
+  FACETS: 'facets',
+};
+
 const selectedFilters = (selected, visibility) => ({
   selected,
   ...(visibility && { visibility }),
 });
 
+export const baseSortFilterConfig = {
+  name: 'sort',
+  source: FILTER_OPTIONS_SOURCE.STATIC,
+  label: <FormattedMessage id="ui-eholdings.label.sortOptions" />,
+};
+
+export const providerSortFilterConfig = {
+  ...baseSortFilterConfig,
+  options: simpleOptions('sort', 'relevance', [
+    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
+    { labelId: 'ui-eholdings.label.provider', value: 'name' }
+  ]),
+};
+
+export const packageSortFilterConfig = {
+  ...baseSortFilterConfig,
+  options: simpleOptions('sort', 'relevance', [
+    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
+    { labelId: 'ui-eholdings.label.package', value: 'name' }
+  ]),
+};
+
+
 export const selectionStatusVisibilityFilterConfig = {
   type: FILTER_TYPES.SELECTION,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'selectedVisibilityStatus',
   label: <FormattedMessage id="ui-eholdings.label.selectionStatus" />,
   options: [
@@ -119,6 +127,7 @@ export const selectionStatusVisibilityFilterConfig = {
 
 export const selectionStatusFilterConfig = {
   type: FILTER_TYPES.CHECKBOX,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'selected',
   label: <FormattedMessage id="ui-eholdings.label.selectionStatus" />,
   options: simpleOptions('selected', selectionStatusFilterOptions.ALL, [
@@ -139,6 +148,7 @@ export const selectionStatusFilterConfig = {
 
 export const publicationTypeFilterConfig = {
   type: FILTER_TYPES.SELECT,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'type',
   label: <FormattedMessage id="ui-eholdings.label.publicationType" />,
   options: simpleOptions('type', 'all', [
@@ -170,6 +180,7 @@ export const titleSortFilterConfig = {
 
 export const contentTypeFilterConfig = {
   type: FILTER_TYPES.SELECT,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'type',
   label: <FormattedMessage id="ui-eholdings.package.contentType" />,
   options: simpleOptions('type', 'all', [
@@ -188,6 +199,7 @@ export const contentTypeFilterConfig = {
 
 export const packageAccessFilterConfig = {
   type: FILTER_TYPES.CHECKBOX,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'access',
   label: <FormattedMessage id="ui-eholdings.package.packageAccess" />,
   options: simpleOptions('access', packageAccessFilterOptions.ALL, [
@@ -204,4 +216,15 @@ export const packageAccessFilterConfig = {
       value: packageAccessFilterOptions.CONTROLLED,
     },
   ]),
+};
+
+export const subjectsMajorHeadingsFilterConfig = {
+  type: FILTER_TYPES.SELECTION,
+  source: FILTER_OPTIONS_SOURCE.FACETS,
+  name: 'subjects',
+  label: <FormattedMessage id="ui-eholdings.package.subjects" />,
+  formatOptions: (options = []) => options.map(option => ({
+    value: option.id,
+    label: `${option.name} (${option.count})`,
+  })),
 };

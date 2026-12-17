@@ -9,11 +9,13 @@ const propTypes = {
   activeFilters: PropTypes.object.isRequired,
   disabled: PropTypes.bool.isRequired,
   isPackagesLoading: PropTypes.bool.isRequired,
-  isResultsLoading: PropTypes.bool.isRequired,
   onUpdate: PropTypes.func.isRequired,
   params: PropTypes.object.isRequired,
   prevDataOfOptedPackage: PropTypes.object.isRequired,
-  resultsLength: PropTypes.number.isRequired,
+  results: PropTypes.shape({
+    isLoading: PropTypes.bool.isRequired,
+    length: PropTypes.number.isRequired,
+  }).isRequired,
   titlesFacets: PropTypes.object.isRequired,
 };
 
@@ -31,8 +33,7 @@ function TitleSearchFilters(props) {
     disabled,
     params,
     prevDataOfOptedPackage,
-    resultsLength,
-    isResultsLoading,
+    results,
     isPackagesLoading,
     titlesFacets,
     onUpdate,
@@ -51,8 +52,8 @@ function TitleSearchFilters(props) {
         disabled={disabled}
         params={params}
         prevDataOfOptedPackage={prevDataOfOptedPackage}
-        resultsLength={resultsLength}
-        isResultsLoading={isResultsLoading}
+        resultsLength={results.length}
+        isResultsLoading={results.isLoading}
         titlesFacets={titlesFacets}
         isPackagesLoading={isPackagesLoading}
         onUpdate={onUpdate}

@@ -15,13 +15,14 @@ import {
 import { ColumnManagerMenu } from '@folio/stripes/smart-components';
 
 import { ClearButton } from '../clear-button';
-import { FILTER_TYPES } from '../../constants';
+import { FILTER_OPTIONS_SOURCE, FILTER_TYPES } from '../../constants';
 import {
   COLUMN_MAPPING_BY_LIST_TYPE,
   EXCLUDE_COLUMNS_FROM_ACTION_MENU,
 } from '../../constants/list-columns';
 
 import styles from './search-form.css';
+import { extend } from 'lodash';
 
 const optionShape = PropTypes.shape({
   filters: PropTypes.objectOf(PropTypes.string).isRequired,
@@ -47,6 +48,9 @@ const propTypes = {
   hasAccordion: PropTypes.bool,
   hasColumnManager: PropTypes.bool,
   onUpdate: PropTypes.func.isRequired,
+  results: PropTypes.shape({
+    facets: PropTypes.object.isRequired,
+  }).isRequired,
   searchType: PropTypes.string.isRequired,
   toggleColumn: PropTypes.func,
   visibleColumns: PropTypes.arrayOf(PropTypes.string),
@@ -83,16 +87,17 @@ const filterOptionsByContains = (filterValue, dataOptions = []) => {
 };
 
 const SearchFilters = ({
-  searchType,
   activeFilters = {},
   availableFilters,
-  onUpdate,
   closedByDefault = true,
   disabled = false,
   hasAccordion = true,
-  visibleColumns = [],
-  toggleColumn = noop,
   hasColumnManager = false,
+  onUpdate,
+  results,
+  searchType,
+  toggleColumn = noop,
+  visibleColumns = [],
 }) => {
   const { formatMessage } = useIntl();
   const labelRef = useRef(null);
@@ -183,12 +188,28 @@ const SearchFilters = ({
   const findOptionByValue = (leaves, value) => leaves.find(option => option.value === value);
 
   const renderFilters = () => {
+    // there's some mutation magic happening here - before this call `results.pages` is empty
+    // but right after the call it has entries. no idea why, but it works
+    // why can't we simply get search results that we got from BE? why does redux and all this
+    // eholdings data management complicate such a simple thing?
+    // that's just another reason to get rid of redux in eholdings once and for all
+    const collection = extend(Object.create(results), {
+      totalResults: results.length,
+      hasFailed: results.request.isRejected,
+      errors: results.request.errors,
+      isLoading: results.isLoading,
+      page: results.currentPage,
+    });
+
     return (
       <>
-        {availableFilters.map(({ type, name, label, options }) => {
+        {availableFilters.map(({ type, source, name, label, options, formatOptions }) => {
           const accordionLabelId = `filter-${searchType}-${name}-label`;
 
-          const dataOptions = toDataOptions(options, formatMessage);
+          const dataOptions = source === FILTER_OPTIONS_SOURCE.STATIC
+            ? toDataOptions(options, formatMessage)
+            : formatOptions(collection.pages[collection.page].facets?.[name]);
+
           const leaves = flattenOptions(dataOptions);
           // every filter this control can set; they're all reset whenever the selection changes
           const ownedKeys = [...new Set(leaves.flatMap(({ filters }) => Object.keys(filters)))];

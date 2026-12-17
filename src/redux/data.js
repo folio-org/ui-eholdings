@@ -396,6 +396,7 @@ const handlers = {
       facets: {
         ...store.facets,
         packages: isRequestWithPackageId ? store.facets?.packages : facets?.packages,
+        subjects: facets?.subjects,
       },
       requests: {
         ...store.requests,
@@ -405,6 +406,7 @@ const handlers = {
           facets: {
             ...facets,
             packages: isRequestWithPackageId ? store.facets?.packages : facets?.packages,
+            subjects: facets?.subjects,
           },
           meta: request.meta,
           status: request.status,

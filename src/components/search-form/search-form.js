@@ -387,8 +387,7 @@ class SearchForm extends Component {
                 activeFilters={combinedFilters}
                 params={params}
                 prevDataOfOptedPackage={prevDataOfOptedPackage}
-                resultsLength={results.length}
-                isResultsLoading={results.isLoading}
+                results={results}
                 titlesFacets={titlesFacets}
                 isPackagesLoading={packagesFacetCollection.isLoading}
                 onUpdate={this.handleUpdateFilter}
