@@ -24,11 +24,9 @@ import View from '../components/settings/settings-usage-consolidation';
 import { selectPropFromData } from '../redux/selectors';
 import {
   clearUsageConsolidation as clearUsageConsolidationAction,
-  clearUsageConsolidationErrors as clearUsageConsolidationErrorsAction,
   getUsageConsolidation as getUsageConsolidationAction,
   getUcCredentialsClientId as getUcCredentialsClientIdAction,
   getUcCredentialsClientSecret as getUcCredentialsClientSecretAction,
-  getUsageConsolidationKey as getUsageConsolidationKeyAction,
   patchUsageConsolidation as patchUsageConsolidationAction,
   postUsageConsolidation as postUsageConsolidationAction,
   getCurrencies as getCurrenciesAction,
@@ -37,15 +35,21 @@ import {
 } from '../redux/actions';
 import {
   usePrevious,
+  useUcStatus,
 } from '../hooks';
 import {
   usageConsolidation as ucReduxStateShape,
   ucCredentialsReduxStateShape,
 } from '../constants';
 
+const UC_STATUS_REASONS = {
+  NOT_ENABLED: 'notEnabled',
+  AUTHENTICATION_FAILED: 'authenticationFailed',
+  VERIFICATION_FAILED: 'verificationFailed',
+};
+
 const propTypes = {
   clearUsageConsolidation: PropTypes.func.isRequired,
-  clearUsageConsolidationErrors: PropTypes.func.isRequired,
   currencies: PropTypes.shape({
     errors: PropTypes.array.isRequired,
     isLoading: PropTypes.bool.isRequired,
@@ -56,7 +60,6 @@ const propTypes = {
   getUcCredentialsClientId: PropTypes.func.isRequired,
   getUcCredentialsClientSecret: PropTypes.func.isRequired,
   getUsageConsolidation: PropTypes.func.isRequired,
-  getUsageConsolidationKey: PropTypes.func.isRequired,
   history: ReactRouterPropTypes.history.isRequired,
   match: PropTypes.shape({
     params: PropTypes.shape({
@@ -72,14 +75,12 @@ const propTypes = {
 
 const SettingsUsageConsolidationRoute = ({
   clearUsageConsolidation,
-  clearUsageConsolidationErrors,
   currencies,
   getCurrencies,
   getUcCredentials,
   getUsageConsolidation,
   getUcCredentialsClientId,
   getUcCredentialsClientSecret,
-  getUsageConsolidationKey,
   match: { params: { kbId } },
   patchUsageConsolidation,
   postUsageConsolidation,
@@ -96,11 +97,22 @@ const SettingsUsageConsolidationRoute = ({
   const {
     data: usageConsolidationData,
     isLoading,
-    isLoaded,
-    isFailed,
   } = usageConsolidation;
 
   const hasPermToView = stripes.hasPerm('ui-eholdings.settings.usage-consolidation.view');
+
+  const {
+    data: ucStatus,
+    isError: isStatusFailed,
+    isLoading: isStatusLoading,
+  } = useUcStatus({
+    credentialsId: kbId,
+    enabled: hasPermToView,
+  });
+  // settings exist even when the connection to EBSCO does not work, and they are also loaded
+  // when the status is unavailable (e.g. a backend that has no status endpoint)
+  const hasNoSettings = !isStatusFailed && ucStatus?.reason === UC_STATUS_REASONS.NOT_ENABLED;
+  const shouldLoadSettings = !isStatusLoading && !hasNoSettings;
 
   if (!hasPermToView) {
     history.push({
@@ -130,16 +142,10 @@ const SettingsUsageConsolidationRoute = ({
   }, [kbId, usageConsolidation, usageConsolidationWasCleared]);
 
   useEffect(() => {
-    if (usageConsolidationWasCleared[kbId]) {
+    if (usageConsolidationWasCleared[kbId] && shouldLoadSettings) {
       getUsageConsolidation(kbId);
     }
-  }, [getUsageConsolidation, kbId, usageConsolidationWasCleared]);
-
-  useEffect(() => {
-    if (usageConsolidationWasCleared[kbId] && isLoaded && !isFailed) {
-      getUsageConsolidationKey(kbId);
-    }
-  }, [getUsageConsolidationKey, kbId, isLoaded, isFailed, usageConsolidationWasCleared]);
+  }, [getUsageConsolidation, kbId, shouldLoadSettings, usageConsolidationWasCleared]);
 
   useEffect(() => {
     if (!hasPermToView) {
@@ -164,10 +170,6 @@ const SettingsUsageConsolidationRoute = ({
       startMonth: updatedData.startMonth,
     };
 
-    if (usageConsolidationData.customerKey !== updatedData.customerKey) {
-      attributes.customerKey = updatedData.customerKey;
-    }
-
     const data = {
       type: 'ucSettings',
       attributes,
@@ -178,7 +180,7 @@ const SettingsUsageConsolidationRoute = ({
     } else if (credentialsId) {
       patchUsageConsolidation({ data, credentialsId });
     }
-  }, [usageConsolidationData.customerKey, usageConsolidationData?.credentialsId, postUsageConsolidation, kbId, patchUsageConsolidation]);
+  }, [usageConsolidationData?.credentialsId, postUsageConsolidation, kbId, patchUsageConsolidation]);
 
   useEffect(() => {
     if (
@@ -219,19 +221,40 @@ const SettingsUsageConsolidationRoute = ({
     }
   };
 
+  const getConnectionFailure = () => {
+    // saving settings checks the connection, so it worked after a save
+    if (isStatusFailed || usageConsolidation.hasSaved) {
+      return undefined;
+    }
+
+    // formData holds the credentials sent from this page: once saved, EBSCO has accepted them
+    const areNewCredentialsAccepted = ucCredentials.isUpdated && !isEmpty(formData);
+
+    if (ucStatus?.reason === UC_STATUS_REASONS.AUTHENTICATION_FAILED && !areNewCredentialsAccepted) {
+      return UC_STATUS_REASONS.AUTHENTICATION_FAILED;
+    }
+
+    if (ucStatus?.reason === UC_STATUS_REASONS.VERIFICATION_FAILED) {
+      return UC_STATUS_REASONS.VERIFICATION_FAILED;
+    }
+
+    return undefined;
+  };
+
   return (
     <TitleManager
       page={intl.formatMessage({ id: 'ui-eholdings.label.settings' })}
       record={intl.formatMessage({ id: 'ui-eholdings.settings.usageConsolidation' })}
     >
-      {isLoading
+      {isLoading || isStatusLoading
         ? <Icon icon="spinner-ellipsis" />
         : (
           <View
+            connectionFailure={getConnectionFailure()}
             ucCredentials={ucCredentials}
             usageConsolidation={usageConsolidation}
+            isNotEnabled={hasNoSettings && !usageConsolidationData?.credentialsId}
             onSubmit={onSubmit}
-            clearUsageConsolidationErrors={clearUsageConsolidationErrors}
             currencies={currencies}
           />
         )
@@ -249,9 +272,7 @@ export default connect(
     ucCredentials: selectPropFromData(store, 'ucCredentials'),
   }), {
     clearUsageConsolidation: clearUsageConsolidationAction,
-    clearUsageConsolidationErrors: clearUsageConsolidationErrorsAction,
     getUsageConsolidation: getUsageConsolidationAction,
-    getUsageConsolidationKey: getUsageConsolidationKeyAction,
     patchUsageConsolidation: patchUsageConsolidationAction,
     postUsageConsolidation: postUsageConsolidationAction,
     getCurrencies: getCurrenciesAction,
