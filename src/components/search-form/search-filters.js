@@ -3,6 +3,7 @@ import { useIntl } from 'react-intl';
 import PropTypes from 'prop-types';
 import omit from 'lodash/omit';
 import noop from 'lodash/noop';
+import extend from 'lodash/extend';
 
 import {
   Accordion,
@@ -22,7 +23,6 @@ import {
 } from '../../constants/list-columns';
 
 import styles from './search-form.css';
-import { extend } from 'lodash';
 
 const optionShape = PropTypes.shape({
   filters: PropTypes.objectOf(PropTypes.string).isRequired,
@@ -50,7 +50,7 @@ const propTypes = {
   onUpdate: PropTypes.func.isRequired,
   results: PropTypes.shape({
     facets: PropTypes.object.isRequired,
-  }).isRequired,
+  }),
   searchType: PropTypes.string.isRequired,
   toggleColumn: PropTypes.func,
   visibleColumns: PropTypes.arrayOf(PropTypes.string),
@@ -193,13 +193,15 @@ const SearchFilters = ({
     // why can't we simply get search results that we got from BE? why does redux and all this
     // eholdings data management complicate such a simple thing?
     // that's just another reason to get rid of redux in eholdings once and for all
-    const collection = extend(Object.create(results), {
-      totalResults: results.length,
-      hasFailed: results.request.isRejected,
-      errors: results.request.errors,
-      isLoading: results.isLoading,
-      page: results.currentPage,
-    });
+    const collection = results
+      ? extend(Object.create(results), {
+        totalResults: results.length,
+        hasFailed: results.request.isRejected,
+        errors: results.request.errors,
+        isLoading: results.isLoading,
+        page: results.currentPage,
+      })
+      : null;
 
     return (
       <>
@@ -208,21 +210,22 @@ const SearchFilters = ({
 
           const dataOptions = source === FILTER_OPTIONS_SOURCE.STATIC
             ? toDataOptions(options, formatMessage)
-            : formatOptions(collection.pages[collection.page].facets?.[name]);
+            : formatOptions(collection?.pages[collection?.page].facets?.[name]);
 
-          const leaves = flattenOptions(dataOptions);
-          // every filter this control can set; they're all reset whenever the selection changes
-          const ownedKeys = [...new Set(leaves.flatMap(({ filters }) => Object.keys(filters)))];
-          const matched = leaves.find(option => isCurrentOption(option, ownedKeys, activeFilters));
+          const dataOptionsFlat = flattenOptions(dataOptions);
+
+          // list of filter names this control can set; they're all reset whenever the selection changes
+          const ownedKeys = [...new Set(dataOptionsFlat.flatMap(({ filters }) => Object.keys(filters)))];
+          const matched = dataOptionsFlat.find(option => isCurrentOption(option, ownedKeys, activeFilters));
           const current = matched
-            ?? leaves.find(({ isDefault }) => isDefault)
+            ?? dataOptionsFlat.find(({ isDefault }) => isDefault)
             ?? { isDefault: true };
           const hasUnmatchedFilters = !matched && ownedKeys.some(key => activeFilters[key] !== undefined);
 
           const handleClear = () => onUpdate(omit(activeFilters, ownedKeys));
 
           const handleSelect = (value) => {
-            const selected = findOptionByValue(leaves, value);
+            const selected = findOptionByValue(dataOptionsFlat, value);
 
             if (!selected) return;
 

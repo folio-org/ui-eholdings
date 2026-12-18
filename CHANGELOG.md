@@ -56,6 +56,7 @@
 * eholdings export: Add additional title fields. (UIEH-1530)
 * Package+Title List, Provider Packages List - Remove "Hidden" label next to Selected status icon. (UIEH-1592)
 * Settings > eholdings app > Access status types - Allow a user to delete access status types assigned to a package/title+package. (UIEH-1513)
+* Packages search - Display a Subjects - Major headings facet (UIEH-1549)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 

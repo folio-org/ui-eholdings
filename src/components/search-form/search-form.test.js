@@ -11,6 +11,7 @@ import {
   titleSearchableIndexes,
 } from '../../constants';
 import SearchForm from './search-form';
+import { getCollection } from '../../../test/jest/helpers/getCollection';
 
 const accessTypesStoreData = {
   isDeleted: false,
@@ -62,7 +63,7 @@ const renderSearchForm = (props = {}) => render(
       onStandaloneFilterToggle={noop}
       packagesFilterMap={{}}
       params={{}}
-      results={{}}
+      results={getCollection(searchTypes.TITLES, { page: 0 })}
       searchByAccessTypesEnabled={false}
       searchByTagsEnabled={false}
       searchType={searchTypes.PROVIDERS}

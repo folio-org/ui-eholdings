@@ -13,10 +13,7 @@ import set from 'lodash/fp/set';
 import isEmpty from 'lodash/isEmpty';
 import qs from 'qs';
 
-import {
-  withStripes,
-} from '@folio/stripes/core';
-
+import { withStripes } from '@folio/stripes/core';
 import {
   Accordion,
   Button,
@@ -29,7 +26,6 @@ import {
   expandAllFunction,
 } from '@folio/stripes/components';
 import { NotesSmartAccordion } from '@folio/stripes/smart-components';
-
 
 import { processErrors } from '../../utilities';
 import {

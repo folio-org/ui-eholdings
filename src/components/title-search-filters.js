@@ -38,6 +38,7 @@ function TitleSearchFilters(props) {
     titlesFacets,
     onUpdate,
     availableFilters,
+    renderPackagesFilter = true,
   } = props;
 
   return (
@@ -47,17 +48,22 @@ function TitleSearchFilters(props) {
         availableFilters={availableFilters}
         {...props}
       />
-      <PackagesFilter
-        activeFilters={activeFilters}
-        disabled={disabled}
-        params={params}
-        prevDataOfOptedPackage={prevDataOfOptedPackage}
-        resultsLength={results.length}
-        isResultsLoading={results.isLoading}
-        titlesFacets={titlesFacets}
-        isPackagesLoading={isPackagesLoading}
-        onUpdate={onUpdate}
-      />
+      {renderPackagesFilter
+        ? (
+          <PackagesFilter
+            activeFilters={activeFilters}
+            disabled={disabled}
+            params={params}
+            prevDataOfOptedPackage={prevDataOfOptedPackage}
+            resultsLength={results.length}
+            isResultsLoading={results.isLoading}
+            titlesFacets={titlesFacets}
+            isPackagesLoading={isPackagesLoading}
+            onUpdate={onUpdate}
+          />
+        )
+        : null
+      }
     </>
   );
 }

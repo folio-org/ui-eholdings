@@ -1,9 +1,11 @@
 import { FormattedMessage } from 'react-intl';
 
 // Make an options list with simple one-to-one filters given a value for each option.
-export const simpleOptions = (name, defaultValue, options) => options.map(({ labelId, value }) => ({
-  labelId,
+export const simpleOptions = (name, defaultValue, options) => options.map(({ labelId, label, value }) => ({
+  labelId, // for static options defined in config
+  label, // for data coming from BE facets response
   filters: { [name]: value },
+  value,
   isDefault: value === defaultValue,
 }));
 
@@ -221,10 +223,10 @@ export const packageAccessFilterConfig = {
 export const subjectsMajorHeadingsFilterConfig = {
   type: FILTER_TYPES.SELECTION,
   source: FILTER_OPTIONS_SOURCE.FACETS,
-  name: 'subjects',
+  name: 'subject',
   label: <FormattedMessage id="ui-eholdings.package.subjects" />,
-  formatOptions: (options = []) => options.map(option => ({
+  formatOptions: (options = []) => simpleOptions('subject', null, options.map(option => ({
     value: option.id,
     label: `${option.name} (${option.count})`,
-  })),
+  }))),
 };

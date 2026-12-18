@@ -6,11 +6,14 @@ import {
 } from '@folio/jest-config-stripes/testing-library/react';
 
 import Harness from '../../../test/jest/helpers/harness';
+import { getCollection } from '../../../test/jest/helpers/getCollection';
 import SearchFilters from './search-filters';
 import {
+  FILTER_OPTIONS_SOURCE,
   FILTER_TYPES,
   packageAccessFilterConfig,
   publicationTypeFilterConfig,
+  searchTypes,
 } from '../../constants';
 
 const mockOnUpdate = jest.fn();
@@ -25,6 +28,7 @@ const renderSearchFilters = (props = {}) => render(
       availableFilters={[{
         label: 'Sort-label',
         name: 'sort',
+        source: FILTER_OPTIONS_SOURCE.STATIC,
         options: [{
           labelId: 'Relevance-label',
           filters: { sort: 'relevance' },
@@ -35,6 +39,7 @@ const renderSearchFilters = (props = {}) => render(
         }],
       }, {
         type: FILTER_TYPES.SELECT,
+        source: FILTER_OPTIONS_SOURCE.STATIC,
         label: 'Publication-type',
         name: 'publicationType',
         options: [{
@@ -49,6 +54,7 @@ const renderSearchFilters = (props = {}) => render(
       onUpdate={mockOnUpdate}
       searchType="titles"
       toggleColumn={mockToggleColumn}
+      results={getCollection(searchTypes.TITLES, { page: 0 })}
       {...props}
     />
   </Harness>
@@ -91,6 +97,7 @@ describe('Given SearchFilters', () => {
   describe('when an option sets several filters', () => {
     const availableFilters = [{
       type: FILTER_TYPES.SELECT,
+      source: FILTER_OPTIONS_SOURCE.STATIC,
       label: 'Status-label',
       name: 'status',
       options: [
@@ -180,6 +187,7 @@ describe('Given SearchFilters', () => {
   describe('when filtering a Selection filter', () => {
     const availableFilters = [{
       type: FILTER_TYPES.SELECTION,
+      source: FILTER_OPTIONS_SOURCE.STATIC,
       label: 'Status-label',
       name: 'status',
       options: [
