@@ -21,6 +21,7 @@ const VisibilityLabel = ({ recordType = 'resource' }) => {
           buttonLabel={intl.formatMessage({ id: 'ui-eholdings.resource.visibility.infoPopover.buttonLabel' })}
           buttonHref={LEARN_MORE_URL}
           buttonTarget="_blank"
+          allowAnchorClick
         />
       )}
     </div>
