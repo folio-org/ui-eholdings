@@ -175,6 +175,7 @@
     "package.addToken": "Add token",
     "package.removeFromHoldings": "Remove from holdings",
     "package.contentType": "Content type",
+    "package.subjects": "Subjects - Major headings",
     "package.coverageSettings": "Coverage settings",
     "package.coverageDates": "Coverage dates",
     "package.coverage.addDateRange": "Add date range",

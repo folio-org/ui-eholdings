@@ -223,7 +223,7 @@ export const packageAccessFilterConfig = {
 export const subjectsMajorHeadingsFilterConfig = {
   type: FILTER_TYPES.SELECTION,
   source: FILTER_OPTIONS_SOURCE.FACETS,
-  name: 'subject',
+  name: 'subjects',
   label: <FormattedMessage id="ui-eholdings.package.subjects" />,
   formatOptions: (options = []) => simpleOptions('subject', null, options.map(option => ({
     value: option.id,

@@ -214,6 +214,10 @@ const SearchFilters = ({
 
           const dataOptionsFlat = flattenOptions(dataOptions);
 
+          if (!dataOptionsFlat.length) {
+            return null;
+          }
+
           // list of filter names this control can set; they're all reset whenever the selection changes
           const ownedKeys = [...new Set(dataOptionsFlat.flatMap(({ filters }) => Object.keys(filters)))];
           const matched = dataOptionsFlat.find(option => isCurrentOption(option, ownedKeys, activeFilters));
