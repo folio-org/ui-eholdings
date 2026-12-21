@@ -8,12 +8,30 @@ import {
 
 import css from './hidden-label.css';
 
-const tooltipMessageIds = [null, 'ui-eholdings.hiddenSingleCategory', 'ui-eholdings.hiddenDualCategories', 'ui-eholdings.hiddenTripleCategories'];
+export const HIDDEN_LABEL_RECORD_TYPES = {
+  PACKAGE: 'package',
+  TITLE: 'title',
+};
 
-const messageFromVisibility = (visibility) => {
+const tooltipMessageIds = {
+  [HIDDEN_LABEL_RECORD_TYPES.PACKAGE]: [
+    null,
+    'ui-eholdings.hiddenSingleCategory',
+    'ui-eholdings.hiddenDualCategories',
+    'ui-eholdings.hiddenTripleCategories',
+  ],
+  [HIDDEN_LABEL_RECORD_TYPES.TITLE]: [
+    null,
+    'ui-eholdings.title.hiddenSingleCategory',
+    'ui-eholdings.title.hiddenDualCategories',
+    'ui-eholdings.title.hiddenTripleCategories',
+  ],
+};
+
+const messageFromVisibility = (visibility, recordType) => {
   const hiddenCategories = visibility.filter(category => category.hidden);
   const hiddenCount = hiddenCategories.length;
-  const messageId = tooltipMessageIds[hiddenCount];
+  const messageId = tooltipMessageIds[recordType][hiddenCount];
   const categoryLabels = {};
   hiddenCategories.forEach((hiddenCategory, idx) => {
     categoryLabels[`category${idx + 1}`] = <FormattedMessage id={`ui-eholdings.hiddenCategory.${hiddenCategory.category}`} />;
@@ -25,6 +43,7 @@ export const HiddenLabel = ({
   id,
   visibility,
   showLabel = false,
+  recordType = HIDDEN_LABEL_RECORD_TYPES.PACKAGE,
 }) => {
   const hasHiddenCategories = visibility?.some(category => category.hidden);
 
@@ -37,7 +56,7 @@ export const HiddenLabel = ({
   return (
     <Tooltip
       id={id}
-      text={messageFromVisibility(visibility)}
+      text={messageFromVisibility(visibility, recordType)}
     >
       {({ ref, ariaIds }) => (
         <span
@@ -60,6 +79,7 @@ export const HiddenLabel = ({
 
 HiddenLabel.propTypes = {
   id: PropTypes.string.isRequired,
+  recordType: PropTypes.oneOf(Object.values(HIDDEN_LABEL_RECORD_TYPES)),
   showLabel: PropTypes.bool,
   visibility: PropTypes.arrayOf(PropTypes.shape({
     category: PropTypes.string,

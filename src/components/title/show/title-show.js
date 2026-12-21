@@ -43,6 +43,7 @@ import {
 import DetailsView from '../../details-view';
 import ScrollView from '../../scroll-view';
 import SearchPackageListItem from '../../search-package-list-item';
+import { HIDDEN_LABEL_RECORD_TYPES } from '../../hidden-label';
 import IdentifiersList from '../../identifiers-list';
 import ContributorsList from '../../contributors-list';
 import AddTitleToPackage from '../_field-groups/add-title-to-package';
@@ -486,6 +487,7 @@ class TitleShow extends Component {
                     packageName={item.packageName}
                     item={item}
                     headingLevel='h4'
+                    hiddenLabelRecordType={HIDDEN_LABEL_RECORD_TYPES.TITLE}
                   />
                 )}
               </ScrollView>

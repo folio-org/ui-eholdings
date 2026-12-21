@@ -59,6 +59,7 @@
 * *BREAKING* Remove the Usage consolidation ID field from Usage Consolidation settings: the customer ID now comes from the KB credentials. Require `eholdings` `5.0` only and remove the `kb-ebsco.kb-credentials.uc.key.item.get` permission. (UIEH-1593)
 * Usage Consolidation settings: check the Usage Consolidation status before loading the settings, offer default values when it is not enabled for the knowledge base, and warn when the connection to EBSCO does not work. (UIEH-1594)
 * Usage Consolidation accordion on package, title and resource records: show that Usage Consolidation is not connected instead of hiding the accordion. (UIEH-1595)
+* Hidden indicator hover text in Package details Titles accordion starts with "Package is set to hide/exclude" instead of "Title is set to hide/exclude". (UIEH-1600)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
 

@@ -410,6 +410,48 @@ describe('Given TitleShow', () => {
       expect(getByText('ScrollView component')).toBeDefined();
     });
 
+    describe('when a package of the title is hidden', () => {
+      beforeEach(() => {
+        ScrollView.mockImplementation(({ items, children }) => (
+          <div>
+            {items.map(item => (
+              <div key={item.id}>{children(item)}</div>
+            ))}
+          </div>
+        ));
+      });
+
+      afterEach(() => {
+        ScrollView.mockImplementation(() => <div>ScrollView component</div>);
+      });
+
+      it('should show title hover text for the "hidden" icon', () => {
+        const records = [{
+          id: 'package-id1',
+          packageName: 'package-name1',
+          isSelected: true,
+          visibility: [
+            { category: 'PF', hidden: true, reason: '' },
+            { category: 'FTF', hidden: false, reason: '' },
+            { category: 'MARC', hidden: false, reason: '' },
+          ],
+        }];
+
+        const { getByText } = renderTitleShow({
+          model: {
+            ...testModelExtended,
+            resources: {
+              records,
+              length: records.length,
+              map: (fn) => records.map(fn),
+            },
+          },
+        });
+
+        expect(getByText('ui-eholdings.title.hiddenSingleCategory')).toBeDefined();
+      });
+    });
+
     describe('when package filters were selected on the previous page', () => {
       it('should filter the packages on the current page', () => {
         history.push('?searchType=titles&q=Boston&filter[packageIds]=2691705&filter[packageIds]=4345');

@@ -1,1 +1,4 @@
-export { HiddenLabel } from './hidden-label';
+export {
+  HiddenLabel,
+  HIDDEN_LABEL_RECORD_TYPES,
+} from './hidden-label';

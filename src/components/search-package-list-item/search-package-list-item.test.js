@@ -8,6 +8,7 @@ import { Router } from 'react-router';
 import { createMemoryHistory } from 'history';
 
 import SearchPackageListItem from './search-package-list-item';
+import { HIDDEN_LABEL_RECORD_TYPES } from '../hidden-label';
 
 jest.mock('../tags-label', () => () => (<div>TagsLabel component</div>));
 
@@ -147,6 +148,23 @@ describe('Given SearchPackageListItem', () => {
     const { getByText } = renderSearchPackageListItem(testFullProps);
 
     expect(getByText('ui-eholdings.hidden')).toBeDefined();
+  });
+
+  it('should show package hover text for HiddenLabel by default', () => {
+    const { getByText } = renderSearchPackageListItem(testFullProps);
+
+    expect(getByText('ui-eholdings.hiddenDualCategories')).toBeDefined();
+  });
+
+  describe('when hiddenLabelRecordType is title', () => {
+    it('should show title hover text for HiddenLabel', () => {
+      const { getByText } = renderSearchPackageListItem({
+        ...testFullProps,
+        hiddenLabelRecordType: HIDDEN_LABEL_RECORD_TYPES.TITLE,
+      });
+
+      expect(getByText('ui-eholdings.title.hiddenDualCategories')).toBeDefined();
+    });
   });
 
   it('should render TagsLabel component', () => {
