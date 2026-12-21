@@ -44,9 +44,6 @@ const usageConsolidation = {
   isLoading: false,
   isLoaded: false,
   isFailed: false,
-  isKeyLoading: false,
-  isKeyLoaded: false,
-  isKeyFailed: false,
   hasSaved: false,
   data: {},
   errors: [],
@@ -55,7 +52,6 @@ const usageConsolidation = {
 const renderSettingsUsageConsolidation = (props = {}) => render(
   <MemoryRouter>
     <SettingsUsageConsolidation
-      clearUsageConsolidationErrors={noop}
       currencies={currencies}
       ucCredentials={ucCredentials}
       usageConsolidation={usageConsolidation}
@@ -117,6 +113,24 @@ describe('Given SettingsUsageConsolidationRoute', () => {
       });
     });
 
+    describe('and the backend could not verify the usage consolidation settings', () => {
+      it('should show toast message about checking the credentials and customer ID', () => {
+        const {
+          getByText,
+          queryByText,
+        } = renderSettingsUsageConsolidation({
+          usageConsolidation: {
+            ...usageConsolidation,
+            isFailed: true,
+            errors: [{ title: 'Invalid UC Credentials' }],
+          },
+        });
+
+        expect(getByText('ui-eholdings.settings.usageConsolidation.validation.invalid')).toBeDefined();
+        expect(queryByText('ui-eholdings.settings.usageConsolidation.credentials.systemError')).toBeNull();
+      });
+    });
+
     describe('and it is a usageConsolidation error', () => {
       it('should show toast message', () => {
         const { getByText } = renderSettingsUsageConsolidation({
@@ -132,17 +146,14 @@ describe('Given SettingsUsageConsolidationRoute', () => {
     });
   });
 
-  describe('when customer key is empty', () => {
-    it('should show error message', () => {
-      const {
-        getByText,
-        getByTestId,
-      } = renderSettingsUsageConsolidation();
+  it('should not show the usage consolidation ID field', () => {
+    const {
+      queryByTestId,
+      queryByText,
+    } = renderSettingsUsageConsolidation();
 
-      fireEvent.blur(getByTestId('field-customerKey'));
-
-      expect(getByText('ui-eholdings.settings.usageConsolidation.id.validation.empty')).toBeDefined();
-    });
+    expect(queryByTestId('field-customerKey')).toBeNull();
+    expect(queryByText('ui-eholdings.settings.usageConsolidation.id')).toBeNull();
   });
 
   describe('when currency was not choosed', () => {

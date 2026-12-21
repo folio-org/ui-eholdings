@@ -3,9 +3,25 @@ import {
   fireEvent,
 } from '@folio/jest-config-stripes/testing-library/react';
 
+import { useStripes } from '@folio/stripes/core';
+
 import Harness from '../../../../test/jest/helpers/harness';
+import { useUserUcStatus } from '../../../hooks';
 
 import UsageConsolidationAccordion from './usage-consolidation-accordion';
+
+jest.mock('../../../hooks', () => ({
+  ...jest.requireActual('../../../hooks'),
+  useUserUcStatus: jest.fn(),
+}));
+
+const mockStatus = (status = {}) => useUserUcStatus.mockReturnValue({
+  data: { connected: true },
+  isLoading: false,
+  isError: false,
+  refetch: jest.fn(),
+  ...status,
+});
 
 jest.mock('../usage-consolidation-content-title', () => () => (<div>UsageConsolidationContentTitle component</div>));
 jest.mock('../usage-consolidation-content-resource', () => () => (<div>UsageConsolidationContentResource component</div>));
@@ -36,15 +52,11 @@ const usageConsolidation = {
   data: {
     credentialsId: 'credentials-id',
     currency: 'currency',
-    customerKey: 'customer-key',
     platformType: 'platform-type',
     startMonth: 'January',
   },
   errors: [],
   isFailed: false,
-  isKeyFailed: false,
-  isKeyLoaded: false,
-  isKeyLoading: false,
   isLoaded: true,
   isLoading: false,
 };
@@ -72,8 +84,13 @@ describe('Given UsageConsolidationAccordion', () => {
   const mockOnToggle = jest.fn();
   const mockOnViewTitles = jest.fn();
 
+  beforeEach(() => {
+    mockStatus();
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
+    useStripes().hasPerm.mockImplementation(() => true);
   });
 
   it('should render UsageConsolidationAccordion', () => {
@@ -303,6 +320,128 @@ describe('Given UsageConsolidationAccordion', () => {
       });
 
       expect(container.querySelector('.icon-spinner-ellipsis')).toBeDefined();
+    });
+  });
+
+  describe('Usage Consolidation connection', () => {
+    const settingsLoadFailed = {
+      ...usageConsolidation,
+      data: {},
+      isLoaded: false,
+      errors: [{ title: 'Failed to obtain Usage Consolidation token' }],
+    };
+
+    describe('when the settings fail to load while the status says connected', () => {
+      it('should show the accordion with the connection message, not hide it', () => {
+        const { getByTestId, queryByText } = renderUsageConsolidationAccordion({
+          usageConsolidation: settingsLoadFailed,
+        });
+
+        expect(getByTestId('usage-consolidation-accordion')).toBeDefined();
+        expect(getByTestId('usage-consolidation-not-connected')).toBeDefined();
+        expect(queryByText('Failed to obtain Usage Consolidation token')).toBeNull();
+      });
+    });
+
+    describe.each([
+      'authenticationFailed',
+      'verificationFailed',
+    ])('when set up but not connected (%s)', reason => {
+      it('should show the connection message without loading the settings or usage', () => {
+        mockStatus({ data: { connected: false, reason } });
+        const getUsageConsolidation = jest.fn();
+
+        const { getByTestId, getByText, queryByText } = renderUsageConsolidationAccordion({
+          getUsageConsolidation,
+          usageConsolidation: { ...usageConsolidation, data: {} },
+        });
+
+        expect(getByTestId('usage-consolidation-accordion')).toBeDefined();
+        expect(getByText('ui-eholdings.usageConsolidation.notConnected')).toBeDefined();
+        expect(queryByText('ui-eholdings.usageConsolidation.summary.error')).toBeNull();
+        expect(queryByText('ui-eholdings.usageConsolidation.filters.view')).toBeNull();
+        expect(getUsageConsolidation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when connected', () => {
+      it('should load the settings', () => {
+        const getUsageConsolidation = jest.fn();
+
+        renderUsageConsolidationAccordion({ getUsageConsolidation });
+
+        expect(getUsageConsolidation).toHaveBeenCalled();
+      });
+
+      it('should keep the no-data message for a record without usage data', () => {
+        const { getByText, queryByTestId } = renderUsageConsolidationAccordion({
+          costPerUseData: {
+            ...costPerUseData,
+            data: {
+              ...costPerUseData.data,
+              packageCostPerUse: { attributes: { analysis: {} } },
+            },
+          },
+        });
+
+        expect(getByText('ui-eholdings.usageConsolidation.summary.package.noData')).toBeDefined();
+        expect(queryByTestId('usage-consolidation-not-connected')).toBeNull();
+      });
+    });
+
+    describe('when Usage Consolidation is not set up', () => {
+      it('should hide the accordion and not load the settings', () => {
+        mockStatus({ data: { connected: false, reason: 'notEnabled' } });
+        const getUsageConsolidation = jest.fn();
+
+        const { queryByTestId } = renderUsageConsolidationAccordion({ getUsageConsolidation });
+
+        expect(queryByTestId('usage-consolidation-accordion')).toBeNull();
+        expect(getUsageConsolidation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('while the status is being checked', () => {
+      it('should not show the accordion yet', () => {
+        mockStatus({ data: null, isLoading: true });
+        const getUsageConsolidation = jest.fn();
+
+        const { queryByTestId } = renderUsageConsolidationAccordion({ getUsageConsolidation });
+
+        expect(queryByTestId('usage-consolidation-accordion')).toBeNull();
+        expect(getUsageConsolidation).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('when the status cannot be checked', () => {
+      it('should fall back to loading the settings and show the accordion if they load', () => {
+        mockStatus({ data: null, isError: true });
+        const getUsageConsolidation = jest.fn();
+
+        const { getByTestId } = renderUsageConsolidationAccordion({ getUsageConsolidation });
+
+        expect(getUsageConsolidation).toHaveBeenCalled();
+        expect(getByTestId('usage-consolidation-accordion')).toBeDefined();
+      });
+
+      it('should hide the accordion if the settings do not load either', () => {
+        mockStatus({ data: null, isError: true });
+
+        const { queryByTestId } = renderUsageConsolidationAccordion({ usageConsolidation: settingsLoadFailed });
+
+        expect(queryByTestId('usage-consolidation-accordion')).toBeNull();
+      });
+    });
+
+    describe('when the user cannot view usage data', () => {
+      it('should hide the accordion and not check the status', () => {
+        useStripes().hasPerm.mockReturnValue(false);
+
+        const { queryByTestId } = renderUsageConsolidationAccordion();
+
+        expect(queryByTestId('usage-consolidation-accordion')).toBeNull();
+        expect(useUserUcStatus).toHaveBeenLastCalledWith({ enabled: false });
+      });
     });
   });
 });

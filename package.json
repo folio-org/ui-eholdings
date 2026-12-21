@@ -95,7 +95,7 @@
       }
     ],
     "okapiInterfaces": {
-      "eholdings": "4.0 5.0",
+      "eholdings": "5.0",
       "tags": "1.0"
     },
     "optionalOkapiInterfaces": {
@@ -267,6 +267,7 @@
         "subPermissions": [
           "module.eholdings.enabled",
           "kb-ebsco.uc.item.get",
+          "kb-ebsco.uc.status.item.get",
           "kb-ebsco.resources-costperuse.item.get",
           "kb-ebsco.titles-costperuse.item.get",
           "kb-ebsco.packages-costperuse.item.get",
@@ -327,7 +328,7 @@
         "subPermissions": [
           "ui-eholdings.settings.kb.view",
           "kb-ebsco.kb-credentials.uc.item.get",
-          "kb-ebsco.kb-credentials.uc.key.item.get",
+          "kb-ebsco.kb-credentials.uc.status.item.get",
           "kb-ebsco.currencies.collection.get",
           "kb-ebsco.uc-credentials.item.get",
           "kb-ebsco.uc-credentials.client-id.get",

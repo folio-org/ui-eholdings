@@ -56,6 +56,9 @@
 * eholdings export: Add additional title fields. (UIEH-1530)
 * Package+Title List, Provider Packages List - Remove "Hidden" label next to Selected status icon. (UIEH-1592)
 * Settings > eholdings app > Access status types - Allow a user to delete access status types assigned to a package/title+package. (UIEH-1513)
+* *BREAKING* Remove the Usage consolidation ID field from Usage Consolidation settings: the customer ID now comes from the KB credentials. Require `eholdings` `5.0` only and remove the `kb-ebsco.kb-credentials.uc.key.item.get` permission. (UIEH-1593)
+* Usage Consolidation settings: check the Usage Consolidation status before loading the settings, offer default values when it is not enabled for the knowledge base, and warn when the connection to EBSCO does not work. (UIEH-1594)
+* Usage Consolidation accordion on package, title and resource records: show that Usage Consolidation is not connected instead of hiding the accordion. (UIEH-1595)
 * Packages search - Display a Subjects - Major headings facet (UIEH-1549)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)
