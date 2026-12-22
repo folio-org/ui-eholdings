@@ -8,7 +8,7 @@ import { Router } from 'react-router';
 import { createMemoryHistory } from 'history';
 
 import SearchPackageListItem from './search-package-list-item';
-import { HIDDEN_LABEL_RECORD_TYPES } from '../hidden-label';
+import { entityTypes } from '../../constants';
 
 jest.mock('../tags-label', () => () => (<div>TagsLabel component</div>));
 
@@ -160,7 +160,7 @@ describe('Given SearchPackageListItem', () => {
     it('should show title hover text for HiddenLabel', () => {
       const { getByText } = renderSearchPackageListItem({
         ...testFullProps,
-        hiddenLabelRecordType: HIDDEN_LABEL_RECORD_TYPES.TITLE,
+        hiddenLabelRecordType: entityTypes.TITLE,
       });
 
       expect(getByText('ui-eholdings.title.hiddenDualCategories')).toBeDefined();

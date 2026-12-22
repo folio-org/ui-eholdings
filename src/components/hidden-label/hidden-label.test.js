@@ -1,9 +1,7 @@
 import { render } from '@folio/jest-config-stripes/testing-library/react';
 
-import {
-  HiddenLabel,
-  HIDDEN_LABEL_RECORD_TYPES,
-} from './hidden-label';
+import { HiddenLabel } from './hidden-label';
+import { entityTypes } from '../../constants';
 
 const CATEGORIES = {
   PF: 'PF',
@@ -105,7 +103,7 @@ describe('Given HiddenLabel', () => {
       it('renders the title message when one category is hidden', () => {
         const { getByRole } = renderHiddenLabel({
           visibility: [pfHidden, ftfVisible, marcVisible],
-          recordType: HIDDEN_LABEL_RECORD_TYPES.TITLE,
+          recordType: entityTypes.TITLE,
         });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.title.hiddenSingleCategory');
@@ -114,7 +112,7 @@ describe('Given HiddenLabel', () => {
       it('renders the title message when two categories are hidden', () => {
         const { getByRole } = renderHiddenLabel({
           visibility: [pfHidden, ftfHidden, marcVisible],
-          recordType: HIDDEN_LABEL_RECORD_TYPES.TITLE,
+          recordType: entityTypes.TITLE,
         });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.title.hiddenDualCategories');
@@ -123,7 +121,7 @@ describe('Given HiddenLabel', () => {
       it('renders the title message when three categories are hidden', () => {
         const { getByRole } = renderHiddenLabel({
           visibility: allHidden,
-          recordType: HIDDEN_LABEL_RECORD_TYPES.TITLE,
+          recordType: entityTypes.TITLE,
         });
 
         expect(getByRole('tooltip')).toHaveTextContent('ui-eholdings.title.hiddenTripleCategories');

@@ -13,10 +13,8 @@ import {
 import SelectedLabel from '../../../../selected-label';
 import InternalLink from '../../../../internal-link';
 import CoverageDateList from '../../../../coverage-date-list';
-import {
-  HiddenLabel,
-  HIDDEN_LABEL_RECORD_TYPES,
-} from '../../../../hidden-label';
+import { HiddenLabel } from '../../../../hidden-label';
+import { entityTypes } from '../../../../../constants';
 import {
   PACKAGE_TITLE_LIST_COLUMN_MAPPING,
   PACKAGE_TITLES_LIST_COLUMNS,
@@ -66,7 +64,7 @@ const PackageTitleList = ({
           <HiddenLabel
             id={item.id}
             visibility={item.attributes.visibility}
-            recordType={HIDDEN_LABEL_RECORD_TYPES.TITLE}
+            recordType={entityTypes.TITLE}
           />
         </>
       );

@@ -6,21 +6,18 @@ import {
   Tooltip,
 } from '@folio/stripes/components';
 
+import { entityTypes } from '../../constants';
+
 import css from './hidden-label.css';
 
-export const HIDDEN_LABEL_RECORD_TYPES = {
-  PACKAGE: 'package',
-  TITLE: 'title',
-};
-
 const tooltipMessageIds = {
-  [HIDDEN_LABEL_RECORD_TYPES.PACKAGE]: [
+  [entityTypes.PACKAGE]: [
     null,
     'ui-eholdings.hiddenSingleCategory',
     'ui-eholdings.hiddenDualCategories',
     'ui-eholdings.hiddenTripleCategories',
   ],
-  [HIDDEN_LABEL_RECORD_TYPES.TITLE]: [
+  [entityTypes.TITLE]: [
     null,
     'ui-eholdings.title.hiddenSingleCategory',
     'ui-eholdings.title.hiddenDualCategories',
@@ -43,7 +40,7 @@ export const HiddenLabel = ({
   id,
   visibility,
   showLabel = false,
-  recordType = HIDDEN_LABEL_RECORD_TYPES.PACKAGE,
+  recordType = entityTypes.PACKAGE,
 }) => {
   const hasHiddenCategories = visibility?.some(category => category.hidden);
 
@@ -79,7 +76,7 @@ export const HiddenLabel = ({
 
 HiddenLabel.propTypes = {
   id: PropTypes.string.isRequired,
-  recordType: PropTypes.oneOf(Object.values(HIDDEN_LABEL_RECORD_TYPES)),
+  recordType: PropTypes.oneOf([entityTypes.PACKAGE, entityTypes.TITLE]),
   showLabel: PropTypes.bool,
   visibility: PropTypes.arrayOf(PropTypes.shape({
     category: PropTypes.string,
