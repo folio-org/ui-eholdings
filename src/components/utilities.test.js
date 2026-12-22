@@ -115,6 +115,20 @@ describe('utilities', () => {
         expect(filterCountFromQuery(queryParams)).toEqual(1);
       });
     });
+
+    describe('when visibility status filter is applied', () => {
+      it('should count selected and visibility as a single filter', () => {
+        const queryParams = {
+          filter: {
+            selected: 'true',
+            visibility: 'hiddenSomewhere',
+            type: 'ebook',
+          },
+        };
+
+        expect(filterCountFromQuery(queryParams)).toEqual(2);
+      });
+    });
   });
 
   describe('getMatchedStringInUTF8', () => {
