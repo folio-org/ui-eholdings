@@ -132,6 +132,12 @@ describe('Given PackageTitleList', () => {
 
       expect(container.querySelector('.icon-eye-closed')).toBeDefined();
     });
+
+    it('should show title hover text for the "hidden" icon', () => {
+      const { getByText } = renderPackageTitleList();
+
+      expect(getByText('ui-eholdings.title.hiddenSingleCategory')).toBeDefined();
+    });
   });
 
   it('should call onFetchPackageTitles when fetching more data', async () => {

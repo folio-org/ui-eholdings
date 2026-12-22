@@ -28,6 +28,7 @@ const SearchPackageListItem = ({
   showTitleCount = false,
   showSelectedCount = false,
   showTags = false,
+  hiddenLabelRecordType,
 }) => {
   return !item
     ? (
@@ -90,6 +91,7 @@ const SearchPackageListItem = ({
           <HiddenLabel
             id={item.id}
             visibility={item.visibility}
+            recordType={hiddenLabelRecordType}
             showLabel
           />
 
@@ -102,6 +104,7 @@ const SearchPackageListItem = ({
 SearchPackageListItem.propTypes = {
   active: PropTypes.bool,
   headingLevel: PropTypes.string,
+  hiddenLabelRecordType: PropTypes.string,
   item: PropTypes.shape({
     customDisplayName: PropTypes.string,
     isSelected: PropTypes.bool,
