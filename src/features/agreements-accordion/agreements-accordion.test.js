@@ -17,8 +17,8 @@ Pluggable.mockImplementation(({ renderTrigger }) => {
   return renderTrigger({ buttonRef });
 });
 
-jest.mock('@folio/stripes-components', () => ({
-  ...jest.requireActual('@folio/stripes-components'),
+jest.mock('@folio/stripes/components', () => ({
+  ...jest.requireActual('@folio/stripes/components'),
   Badge: ({ children }) => <div>Badge {children}</div>
 }));
 

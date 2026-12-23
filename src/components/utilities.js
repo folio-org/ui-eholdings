@@ -327,8 +327,17 @@ export const handleSaveKeyFormSubmit = (formRef) => (event) => {
   formRef.dispatchEvent(submitEvent);
 };
 
-export const filterCountFromQuery = ({ q, sort, filter = [] }) => {
-  return [q, sort].concat(Object.values(filter)).filter(Boolean).length;
+export const filterCountFromQuery = ({ q, sort, filter = {} }) => {
+  // Visibility status options of the "Selection status" control set both `selected` and `visibility`,
+  // but they come from a single control and must be counted as one applied filter.
+  const { selected, ...restFilters } = filter || {};
+  const filterValues = Object.values(restFilters);
+
+  if (!restFilters.visibility) {
+    filterValues.push(selected);
+  }
+
+  return [q, sort].concat(filterValues).filter(Boolean).length;
 };
 
 export const getTagsList = (tags, dataOptions) => {
