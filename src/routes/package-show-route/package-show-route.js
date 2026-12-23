@@ -35,6 +35,8 @@ import {
   packageAccessFilterConfig,
 } from '../../constants';
 
+const REFETCH_TITLES_DELAY = 4000;
+
 const propTypes = {
   accessStatusTypes: accessTypesReduxStateShape.isRequired,
   clearCostPerUseData: PropTypes.func.isRequired,
@@ -166,6 +168,24 @@ const PackageShowRoute = ({
     getPackageTitles,
   });
 
+  const isFreshlySaved = location.state?.isFreshlySaved;
+
+  // after saving the package in the edit route the backend needs some time to propagate
+  // the changes to titles, so we refetch them once shortly after the page is loaded
+  useEffect(() => {
+    if (!isFreshlySaved) {
+      return undefined;
+    }
+
+    const timeout = setTimeout(() => {
+      const queryParams = transformQueryParams('titles', pkgSearchParams, { omitSearchMode: true });
+
+      getPackageTitles({ packageId, params: queryParams });
+    }, REFETCH_TITLES_DELAY);
+
+    return () => clearTimeout(timeout);
+  }, [isFreshlySaved, packageId]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const addPackageToHoldings = () => {
     selectPackage().then(() => updateTitles());
   };
@@ -286,7 +306,7 @@ const PackageShowRoute = ({
         isTitlesUpdating={isTitlesUpdating}
         pkgSearchParams={pkgSearchParams}
         onToggleTitles={toggleTitles}
-        isFreshlySaved={location.state?.isFreshlySaved}
+        isFreshlySaved={isFreshlySaved}
         isNewRecord={
           history.action === 'REPLACE' &&
           location.state?.isNewRecord

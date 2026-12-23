@@ -660,6 +660,230 @@ describe('Given PackageShowRoute', () => {
     });
   });
 
+  describe('when the package was freshly saved', () => {
+    const REFETCH_TITLES_DELAY = 4000;
+    const freshlySavedLocation = {
+      ...mockLocation,
+      state: { eholdings: true, isFreshlySaved: true },
+    };
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      mockGetPackageTitles.mockClear();
+      useLocation.mockReturnValue(freshlySavedLocation);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not refetch titles before the delay has passed', () => {
+      renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(1);
+
+      act(() => {
+        jest.advanceTimersByTime(REFETCH_TITLES_DELAY - 1);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(1);
+    });
+
+    it('should refetch titles once after the delay', () => {
+      renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      act(() => {
+        jest.advanceTimersByTime(REFETCH_TITLES_DELAY);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(2);
+
+      act(() => {
+        jest.advanceTimersByTime(REFETCH_TITLES_DELAY * 5);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(2);
+    });
+
+    it('should refetch titles for the current package with the search params from the URL', () => {
+      useLocation.mockReturnValue({
+        ...freshlySavedLocation,
+        search: '?filterTitles=abc&access=public',
+      });
+
+      renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      act(() => {
+        jest.advanceTimersByTime(REFETCH_TITLES_DELAY);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenLastCalledWith({
+        packageId,
+        params: expect.objectContaining({
+          q: 'abc',
+          filter: expect.objectContaining({ access: 'public' }),
+        }),
+      });
+    });
+
+    it('should not refetch titles if the component is unmounted before the delay', () => {
+      const { unmount } = renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      unmount();
+
+      act(() => {
+        jest.advanceTimersByTime(REFETCH_TITLES_DELAY * 2);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('when the package was not freshly saved', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      mockGetPackageTitles.mockClear();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should not refetch titles', () => {
+      renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      act(() => {
+        jest.advanceTimersByTime(10000);
+      });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('when searching titles', () => {
+    it('should update the URL keeping the current location', async () => {
+      const { getByRole } = renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      await userEvent.type(
+        getByRole('searchbox', { name: 'ui-eholdings.search.enterYourSearch' }),
+        'Title name{enter}',
+      );
+
+      expect(mockHistoryReplace).toHaveBeenCalledWith(expect.objectContaining({
+        pathname: mockLocation.pathname,
+        search: expect.stringContaining('searchfield=title'),
+      }));
+    });
+
+    it('should keep the other URL query params', async () => {
+      useLocation.mockReturnValue({ ...mockLocation, search: '?searchType=packages&q=pkg' });
+
+      const { getByRole } = renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      await userEvent.type(
+        getByRole('searchbox', { name: 'ui-eholdings.search.enterYourSearch' }),
+        'Title name{enter}',
+      );
+
+      expect(mockHistoryReplace).toHaveBeenCalledWith(expect.objectContaining({
+        search: expect.stringMatching(/searchType=packages.*q=pkg|q=pkg.*searchType=packages/),
+      }));
+    });
+  });
+
+  describe('when the URL contains title filters', () => {
+    it('should pass them to getPackageTitles', () => {
+      useLocation.mockReturnValue({
+        ...mockLocation,
+        search: '?filterTitles=abc&sort=name&type=book&selected=true&access-type=at-1',
+      });
+
+      renderPackageShowRoute({ getPackageTitles: mockGetPackageTitles });
+
+      expect(mockGetPackageTitles).toHaveBeenCalledWith({
+        packageId,
+        params: expect.objectContaining({
+          q: 'abc',
+          sort: 'name',
+          filter: expect.objectContaining({
+            type: 'book',
+            selected: 'true',
+            'access-type': 'at-1',
+          }),
+        }),
+      });
+    });
+  });
+
+  describe('when selecting and deselecting the package', () => {
+    it('should update titles after the package is added to holdings', async () => {
+      mockUpdateTitles.mockClear();
+      usePackageModel.mockClear().mockReturnValue({
+        model: { ...model, isSelected: false },
+        updatePackage: mockUpdatePackage,
+        selectPackage: mockPackageSelect,
+      });
+
+      const { getByRole } = renderPackageShowRoute();
+
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.addPackageToHoldings' }));
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.selectPackage.confirmationModal.confirmationButtonText' }));
+
+      await waitFor(() => expect(mockUpdateTitles).toHaveBeenCalledTimes(1));
+    });
+
+    it('should update titles after the package is removed from holdings', async () => {
+      mockUpdateTitles.mockClear();
+      usePackageModel.mockClear().mockReturnValue({
+        model: { ...model, isSelected: true, isCustom: false },
+        updatePackage: mockUpdatePackage,
+        deselectPackage: mockPackageDeselect,
+      });
+
+      const { getAllByRole, getByRole } = renderPackageShowRoute();
+
+      fireEvent.click(getAllByRole('button', { name: 'stripes-components.paneMenuActionsToggleLabel' })[0]);
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.package.removeFromHoldings' }));
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.package.modal.buttonConfirm' }));
+
+      await waitFor(() => expect(mockUpdateTitles).toHaveBeenCalledTimes(1));
+    });
+
+    it('should not update titles when a custom package is deleted', () => {
+      mockUpdateTitles.mockClear();
+      usePackageModel.mockClear().mockReturnValue({
+        model: { ...model, isSelected: true, isCustom: true },
+        updatePackage: mockUpdatePackage,
+        deletePackage: mockDestroyPackage,
+      });
+
+      const { getAllByRole, getByRole } = renderPackageShowRoute();
+
+      fireEvent.click(getAllByRole('button', { name: 'stripes-components.paneMenuActionsToggleLabel' })[0]);
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.package.deletePackage' }));
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.package.modal.buttonConfirm.isCustom' }));
+
+      expect(mockUpdateTitles).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('when the edit route search params exist', () => {
+    it('should keep them when redirecting to the edit page', () => {
+      useLocation.mockReturnValue({ ...mockLocation, search: '?searchType=packages&q=pkg' });
+
+      const { getByRole, getAllByRole } = renderPackageShowRoute();
+
+      fireEvent.click(getAllByRole('button', { name: 'stripes-components.paneMenuActionsToggleLabel' })[0]);
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.actionMenu.edit' }));
+
+      expect(mockHistoryReplace).toHaveBeenCalledWith({
+        pathname: `/eholdings/packages/${model.id}/edit`,
+        search: '?searchType=packages&q=pkg',
+        state: { eholdings: true },
+      });
+    });
+  });
+
   describe('when component is unmounted', () => {
     it('should handle clearCostPerUseData', async () => {
       const { unmount } = await renderPackageShowRoute({
