@@ -333,11 +333,8 @@ describe('filter utils', () => {
 
   describe('createOptionsFromFacets', () => {
     const formatOptions = (facets = []) => facets.map(({ id, name, count }) => ({ value: String(id), label: name, count }));
-    const collection = {
-      page: 1,
-      pages: { 1: { facets: { tags: [{ id: 1, name: 'one', count: 5 }] } } },
-    };
-    const params = { collection, formatOptions, name: 'tags', facetName: 'tags' };
+    const facets = { tags: [{ id: 1, name: 'one', count: 5 }] };
+    const params = { facets, formatOptions, name: 'tags', facetName: 'tags' };
 
     describe('when there is no active filter', () => {
       it('should return only facet options', () => {
@@ -365,11 +362,16 @@ describe('filter utils', () => {
       });
     });
 
-    describe('when facets are missing', () => {
+    describe('when facets are undefined', () => {
       it('should return an empty options list', () => {
-        const emptyCollection = { page: 1, pages: { 1: {} } };
+        expect(createOptionsFromFacets({}, { ...params, facets: undefined, activeFilters: {} }))
+          .toEqual({ options: [] });
+      });
+    });
 
-        expect(createOptionsFromFacets({}, { ...params, collection: emptyCollection, activeFilters: {} }))
+    describe('when facets do not contain the requested facet name', () => {
+      it('should return an empty options list', () => {
+        expect(createOptionsFromFacets({}, { ...params, facets: {}, activeFilters: {} }))
           .toEqual({ options: [] });
       });
     });

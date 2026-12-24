@@ -24,7 +24,6 @@ import {
 } from '../../constants/list-columns';
 
 import styles from './search-form.css';
-import { isEmpty } from 'lodash';
 
 const optionShape = PropTypes.shape({
   filters: PropTypes.objectOf(PropTypes.string).isRequired,
