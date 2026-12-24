@@ -62,6 +62,7 @@
 * Hidden indicator hover text in Package details Titles accordion starts with "Package is set to hide/exclude" instead of "Title is set to hide/exclude". (UIEH-1600)
 * Package record: refetch titles shortly after the package is saved so the Titles accordion shows the updated data, and extend `PackageShowRoute` unit tests. (UIEH-1606)
 * Fix amount of applied filters in Package accordion. (UIEH-1605)
+* Fix "Add all titles to holdings" not selecting the remaining titles of a partially selected package and causing endless requests to `/resources`. (UIEH-1604)
 * Packages search - Display a Subjects - Major headings facet (UIEH-1549)
 
 ## [11.1.3] (https://github.com/folio-org/ui-eholdings/tree/v11.1.3) (2026-08-12)

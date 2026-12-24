@@ -73,7 +73,7 @@ export const usePackageModel = ({
   ]);
 
   const omitNonPackageDataPropertiesFromModel = (_model) => {
-    const propsToOmit = ['isLoading', 'isLoaded', 'request', 'update', 'destroy'];
+    const propsToOmit = ['isLoading', 'isLoaded', 'request', 'update', 'destroy', 'isPartiallySelected'];
 
     return omit(_model, propsToOmit);
   };
