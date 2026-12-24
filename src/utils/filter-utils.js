@@ -17,7 +17,7 @@ export const toDataOptions = (options, formatMessage) => options.map(({ labelId,
 export const isCurrentOption = (option, ownedKeys, activeFilters) => {
   const filterComparator = (key) => {
     return Array.isArray(activeFilters[key])
-      ? activeFilters[key].map(val => parseInt(val, 10)).includes(parseInt(option.filters[key], 10))
+      ? activeFilters[key].map(val => Number.parseInt(val, 10)).includes(Number.parseInt(option.filters[key], 10))
       : activeFilters[key] === option.filters[key];
   };
 
@@ -48,12 +48,12 @@ export const createOptionsFromFacets = (res, { collection, formatOptions, name, 
   // these are the values that haven't been returned by facets, so we don't know their labels and counts
   const selectedOptions = formatOptions(selectedValues.map(value => ({
     name: value,
-    id: parseInt(value, 10),
+    id: Number.parseInt(value, 10),
     count: 0,
   })));
 
 
-  const selectedValuesNotInFacets = selectedOptions.filter(selectedOption => !optionsFromFacets.find(fromFacets => fromFacets.value === selectedOption.value));
+  const selectedValuesNotInFacets = selectedOptions.filter(selectedOption => !optionsFromFacets.some(fromFacets => fromFacets.value === selectedOption.value));
 
   return { options: [...optionsFromFacets, ...selectedValuesNotInFacets] };
 };
