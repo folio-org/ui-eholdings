@@ -193,8 +193,35 @@ describe('Given usePackageModel', () => {
         selectedCount: 1,
         isSelected: true,
         allowKbToAddTitles: true,
-        isPartiallySelected: false,
         customCoverage: {},
+      });
+    });
+
+    describe('and the package is partially selected', () => {
+      it('should not send stale isPartiallySelected flag', () => {
+        usePackage.mockReturnValue({
+          isLoaded: true,
+          isLoading: false,
+          data: {
+            titleCount: 54,
+            selectedCount: 1,
+            isSelected: true,
+          },
+        });
+
+        const { result } = renderHook(() => usePackageModel({}));
+
+        expect(result.current.model.isPartiallySelected).toBe(true);
+
+        result.current.selectPackage();
+
+        const [attrs] = mockPackageUpdate.mock.calls[0];
+
+        expect(attrs).not.toHaveProperty('isPartiallySelected');
+        expect(attrs).toEqual(expect.objectContaining({
+          isSelected: true,
+          selectedCount: 54,
+        }));
       });
     });
   });
@@ -222,7 +249,6 @@ describe('Given usePackageModel', () => {
         visibility: null,
         isSelected: false,
         allowKbToAddTitles: false,
-        isPartiallySelected: false,
         accessTypeId: null,
         customCoverage: {},
       });
