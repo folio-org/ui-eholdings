@@ -12,8 +12,11 @@ import {
   FILTER_OPTIONS_SOURCE,
   FILTER_TYPES,
   packageAccessFilterConfig,
+  packageSortFilterConfig,
   publicationTypeFilterConfig,
   searchTypes,
+  selectionStatusFilterConfig,
+  selectionStatusVisibilityFilterConfig,
 } from '../../constants';
 
 const mockOnUpdate = jest.fn();
@@ -25,32 +28,10 @@ const renderSearchFilters = (props = {}) => render(
       activeFilters={{
         sort: 'undefined',
       }}
-      availableFilters={[{
-        label: 'Sort-label',
-        name: 'sort',
-        source: FILTER_OPTIONS_SOURCE.STATIC,
-        options: [{
-          labelId: 'Relevance-label',
-          filters: { sort: 'relevance' },
-          isDefault: true,
-        }, {
-          labelId: 'Package-label',
-          filters: { sort: 'package' },
-        }],
-      }, {
-        type: FILTER_TYPES.SELECT,
-        source: FILTER_OPTIONS_SOURCE.STATIC,
-        label: 'Publication-type',
-        name: 'publicationType',
-        options: [{
-          labelId: 'All-label',
-          filters: { publicationType: 'all' },
-          isDefault: true,
-        }, {
-          labelId: 'Book-label',
-          filters: { publicationType: 'book' },
-        }],
-      }]}
+      availableFilters={[
+        packageSortFilterConfig,
+        publicationTypeFilterConfig,
+      ]}
       onUpdate={mockOnUpdate}
       searchType="titles"
       toggleColumn={mockToggleColumn}
@@ -70,17 +51,17 @@ describe('Given SearchFilters', () => {
   it('should render available filters', () => {
     const { getByText } = renderSearchFilters();
 
-    expect(getByText('Sort-label')).toBeDefined();
-    expect(getByText('Publication-type')).toBeDefined();
+    expect(getByText('ui-eholdings.label.sortOptions')).toBeDefined();
+    expect(getByText('ui-eholdings.label.package')).toBeDefined();
   });
 
   describe('when editing checkbox filter value', () => {
     it('should call onUpdate', () => {
       const { getByLabelText } = renderSearchFilters();
 
-      fireEvent.click(getByLabelText('Package-label'));
+      fireEvent.click(getByLabelText('ui-eholdings.label.package'));
 
-      expect(mockOnUpdate).toHaveBeenCalledWith({ sort: 'package' });
+      expect(mockOnUpdate).toHaveBeenCalledWith({ sort: 'name' });
     });
   });
 
@@ -88,51 +69,44 @@ describe('Given SearchFilters', () => {
     it('should call onUpdate', () => {
       const { getByRole } = renderSearchFilters();
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'Book-label' } });
+      fireEvent.change(getByRole('combobox'), { target: { value: 'book' } });
 
-      expect(mockOnUpdate).toHaveBeenCalledWith(expect.objectContaining({ publicationType: 'book' }));
+      expect(mockOnUpdate).toHaveBeenCalledWith(expect.objectContaining({ type: 'book' }));
     });
   });
 
   describe('when an option sets several filters', () => {
-    const availableFilters = [{
-      type: FILTER_TYPES.SELECT,
-      source: FILTER_OPTIONS_SOURCE.STATIC,
-      label: 'Status-label',
-      name: 'status',
-      options: [
-        { labelId: 'All-label', filters: {}, isDefault: true },
-        { labelId: 'Selected-label', filters: { selected: 'true' } },
-        { labelId: 'Hidden-label', filters: { selected: 'true', visibility: 'hiddenInPF' } },
-      ],
-    }];
+    const availableFilters = [selectionStatusVisibilityFilterConfig];
 
     it('should apply all of them and keep unrelated filters', () => {
-      const { getByRole } = renderSearchFilters({ availableFilters, activeFilters: { q: 'abc' } });
+      const { getByText } = renderSearchFilters({ availableFilters, activeFilters: { q: 'abc' } });
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'Hidden-label' } });
+      fireEvent.click(getByText('stripes-components.selection.controlLabel'));
+      fireEvent.click(getByText('ui-eholdings.label.hiddenPF'));
 
       expect(mockOnUpdate).toHaveBeenCalledWith({ q: 'abc', selected: 'true', visibility: 'hiddenInPF' });
     });
 
     it('should clear the stale filter when switching to an option with fewer filters', () => {
-      const { getByRole } = renderSearchFilters({
+      const { getByText } = renderSearchFilters({
         availableFilters,
         activeFilters: { selected: 'true', visibility: 'hiddenInPF' },
       });
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'Selected-label' } });
+      fireEvent.click(getByText('stripes-components.selection.controlLabel'));
+      fireEvent.click(getByText('ui-eholdings.selected'));
 
       expect(mockOnUpdate).toHaveBeenCalledWith({ selected: 'true' });
     });
 
     it('should clear all of them when switching to the default option', () => {
-      const { getByRole } = renderSearchFilters({
+      const { getByText } = renderSearchFilters({
         availableFilters,
         activeFilters: { q: 'abc', selected: 'true', visibility: 'hiddenInPF' },
       });
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'All-label' } });
+      fireEvent.click(getByText('stripes-components.selection.controlLabel'));
+      fireEvent.click(getByText('ui-eholdings.filter.all'));
 
       expect(mockOnUpdate).toHaveBeenCalledWith({ q: 'abc' });
     });
@@ -167,7 +141,7 @@ describe('Given SearchFilters', () => {
     it('should set the type filter when choosing a specific option', () => {
       const { getByRole } = renderSearchFilters({ availableFilters, activeFilters: { q: 'abc' } });
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'ui-eholdings.filter.pubType.book' } });
+      fireEvent.change(getByRole('combobox'), { target: { value: 'book' } });
 
       expect(mockOnUpdate).toHaveBeenCalledWith({ q: 'abc', type: 'book' });
     });
@@ -178,34 +152,30 @@ describe('Given SearchFilters', () => {
         activeFilters: { q: 'abc', type: 'book' },
       });
 
-      fireEvent.change(getByRole('combobox'), { target: { value: 'ui-eholdings.filter.all' } });
+      fireEvent.change(getByRole('combobox'), { target: { value: 'all' } });
 
       expect(mockOnUpdate).toHaveBeenCalledWith({ q: 'abc' });
     });
   });
 
   describe('when filtering a Selection filter', () => {
-    const availableFilters = [{
-      type: FILTER_TYPES.SELECTION,
-      source: FILTER_OPTIONS_SOURCE.STATIC,
-      label: 'Status-label',
-      name: 'status',
-      options: [
-        { labelId: 'All-label', filters: {}, isDefault: true },
-        { labelId: 'Hidden-label', filters: { selected: 'true', visibility: 'hiddenInPF' } },
-      ],
-    }];
+    const availableFilters = [selectionStatusVisibilityFilterConfig];
 
     it('should match options containing the text, not only starting with it', async () => {
       const { getByRole, getByPlaceholderText, getAllByRole } = renderSearchFilters({ availableFilters });
 
-      fireEvent.click(getByRole('button', { name: /All-label/ }));
+      fireEvent.click(getByRole('button', { name: 'ui-eholdings.filter.all' }));
       fireEvent.change(getByPlaceholderText('stripes-components.selection.filterOptionsPlaceholder'), {
         target: { value: 'idden' },
       });
 
       await waitFor(() => {
-        expect(getAllByRole('option').map(o => o.textContent)).toEqual(['Hidden-label']);
+        expect(getAllByRole('option').map(o => o.textContent)).toEqual([
+          'ui-eholdings.label.hiddenSomewhere',
+          'ui-eholdings.label.hiddenPF',
+          'ui-eholdings.label.hiddenFTF',
+          'ui-eholdings.label.hiddenMARC',
+        ]);
       });
     });
   });

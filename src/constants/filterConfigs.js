@@ -1,13 +1,20 @@
 import { FormattedMessage } from 'react-intl';
 
-// Make an options list with simple one-to-one filters given a value for each option.
-export const simpleOptions = (name, defaultValue, options) => options.map(({ labelId, label, value }) => ({
-  labelId, // for static options defined in config
-  label, // for data coming from BE facets response
-  filters: { [name]: value },
-  value,
-  isDefault: value === defaultValue,
-}));
+import {
+  composeFilterParams,
+  createStaticOptions,
+  createOptionsFromFacets,
+  createFlatOptions,
+  createHandleClear,
+  createHandleSelectSingle,
+  createHandleSelectMultiple,
+  createHasSelectedOptionSingle,
+  createHasSelectedOptionMultiple,
+  getSingleCurrentValue,
+  getMultipleCurrentValue,
+  simpleOptions,
+  selectedFilters,
+} from '../utils/filter-utils';
 
 export const selectionStatusFilterOptions = {
   ALL: 'all',
@@ -36,6 +43,7 @@ export const FILTER_TYPES = {
   SELECT: 'select',
   SELECTION: 'selection',
   CHECKBOX: 'checkbox',
+  MULTISELECT: 'multiselect',
 };
 
 export const FILTER_OPTIONS_SOURCE = {
@@ -43,15 +51,45 @@ export const FILTER_OPTIONS_SOURCE = {
   FACETS: 'facets',
 };
 
-const selectedFilters = (selected, visibility) => ({
-  selected,
-  ...(visibility && { visibility }),
-});
+
+// here we're creating filters types based on their `traits`.
+// for example, there could be a simple single-select filter, no groups, with a hardcoded set of options.
+// we could also have a single-select grouped filter where data source is some data from back-end
+// etc etc. as there is a large possibility of combinations of data sources, data formats, and different
+// component APIs - instead of handling these differences with a bunch of if/elses -
+// we can define these traits as self-contained functions that return
+// some prop value for a filter component and then combine these traits together
+
+const composeSingleSelectNonGroupedStaticFilter = (params) => composeFilterParams([
+  createStaticOptions,
+  getSingleCurrentValue,
+  createHandleSelectSingle,
+  createHandleClear,
+  createHasSelectedOptionSingle,
+], params);
+
+const composeSingleSelectGroupedStaticFilter = (params) => composeFilterParams([
+  createStaticOptions,
+  createFlatOptions,
+  getSingleCurrentValue,
+  createHandleSelectSingle,
+  createHandleClear,
+  createHasSelectedOptionSingle,
+], params);
+
+const composeMultiSelectedNonGroupedFacetFilter = (params) => composeFilterParams([
+  createOptionsFromFacets,
+  getMultipleCurrentValue,
+  createHandleSelectMultiple,
+  createHandleClear,
+  createHasSelectedOptionMultiple,
+], params);
 
 export const baseSortFilterConfig = {
   name: 'sort',
   source: FILTER_OPTIONS_SOURCE.STATIC,
   label: <FormattedMessage id="ui-eholdings.label.sortOptions" />,
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const providerSortFilterConfig = {
@@ -76,6 +114,7 @@ export const selectionStatusVisibilityFilterConfig = {
   source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'selectedVisibilityStatus',
   label: <FormattedMessage id="ui-eholdings.label.selectionStatus" />,
+  hasGroups: true,
   options: [
     {
       labelId: 'ui-eholdings.label.selectionStatus',
@@ -125,6 +164,7 @@ export const selectionStatusVisibilityFilterConfig = {
       ],
     },
   ],
+  compose: composeSingleSelectGroupedStaticFilter,
 };
 
 export const selectionStatusFilterConfig = {
@@ -146,6 +186,7 @@ export const selectionStatusFilterConfig = {
       value: selectionStatusFilterOptions.FALSE,
     },
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const publicationTypeFilterConfig = {
@@ -170,6 +211,7 @@ export const publicationTypeFilterConfig = {
     { labelId: 'ui-eholdings.filter.pubType.website', value: 'website' },
     { labelId: 'ui-eholdings.filter.pubType.unspecified', value: 'unspecified' }
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const titleSortFilterConfig = {
@@ -197,6 +239,7 @@ export const contentTypeFilterConfig = {
     { labelId: 'ui-eholdings.filter.contentType.streaming_media', value: 'streamingmedia' },
     { labelId: 'ui-eholdings.filter.contentType.unknown', value: 'unknown' }
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const packageAccessFilterConfig = {
@@ -218,15 +261,18 @@ export const packageAccessFilterConfig = {
       value: packageAccessFilterOptions.CONTROLLED,
     },
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const subjectsMajorHeadingsFilterConfig = {
-  type: FILTER_TYPES.SELECTION,
+  type: FILTER_TYPES.MULTISELECT,
   source: FILTER_OPTIONS_SOURCE.FACETS,
-  name: 'subjects',
+  facetName: 'subjects',
+  name: 'subject',
   label: <FormattedMessage id="ui-eholdings.package.subjects" />,
   formatOptions: (options = []) => simpleOptions('subject', null, options.map(option => ({
     value: option.id,
     label: `${option.name} (${option.count})`,
   }))),
+  compose: composeMultiSelectedNonGroupedFacetFilter,
 };

@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { useIntl } from 'react-intl';
 import PropTypes from 'prop-types';
-import omit from 'lodash/omit';
 import noop from 'lodash/noop';
 import extend from 'lodash/extend';
 
@@ -12,11 +11,12 @@ import {
   RadioButton,
   Select,
   Selection,
+  MultiSelection,
 } from '@folio/stripes/components';
 import { ColumnManagerMenu } from '@folio/stripes/smart-components';
 
 import { ClearButton } from '../clear-button';
-import { FILTER_OPTIONS_SOURCE, FILTER_TYPES } from '../../constants';
+import { FILTER_TYPES } from '../../constants';
 import {
   COLUMN_MAPPING_BY_LIST_TYPE,
   EXCLUDE_COLUMNS_FROM_ACTION_MENU,
@@ -56,20 +56,6 @@ const propTypes = {
   visibleColumns: PropTypes.arrayOf(PropTypes.string),
 };
 
-const toDataOptions = (options, formatMessage) => options.map(({ labelId, options: groupOptions, ...option }) => {
-  const label = formatMessage({ id: labelId });
-
-  // Use the labelID as a unique, stable control identifier
-  return groupOptions
-    ? { label, options: toDataOptions(groupOptions, formatMessage) }
-    : { ...option, label, value: labelId };
-});
-
-const flattenOptions = (dataOptions) => dataOptions.flatMap(option => option.options ?? [option]);
-
-const isCurrentOption = (option, ownedKeys, activeFilters) => {
-  return ownedKeys.every(key => option.filters[key] === activeFilters[key]);
-};
 
 const filterOptionsByContains = (filterValue, dataOptions = []) => {
   const needle = filterValue.toLowerCase();
@@ -128,6 +114,24 @@ const SearchFilters = ({
     );
   };
 
+  const renderMultiselect = ({ options, current, accordionLabelId, onSelect }) => {
+    return (
+      <div // NOSONAR - no element is more appropriate
+        role="group"
+        aria-labelledby={accordionLabelId}
+      >
+        <MultiSelection
+          dataOptions={options}
+          onChange={onSelect}
+          value={current}
+          filterProps={{
+            useContainsMatch: true,
+          }}
+        />
+      </div>
+    );
+  };
+
   const renderSingleSelect = ({ options, current, accordionLabelId, onSelect }) => {
     return (
       <div // NOSONAR - no element is more appropriate
@@ -179,13 +183,13 @@ const SearchFilters = ({
         return renderSingleSelect(filterProps);
       case FILTER_TYPES.SELECTION:
         return renderSingleSelection(filterProps);
+      case FILTER_TYPES.MULTISELECT:
+        return renderMultiselect(filterProps);
       case FILTER_TYPES.CHECKBOX:
       default:
         return renderRadioGroup(filterProps);
     }
   };
-
-  const findOptionByValue = (leaves, value) => leaves.find(option => option.value === value);
 
   const renderFilters = () => {
     // there's some mutation magic happening here - before this call `results.pages` is empty
@@ -205,56 +209,42 @@ const SearchFilters = ({
 
     return (
       <>
-        {availableFilters.map(({ type, source, name, label, options, formatOptions }) => {
-          const accordionLabelId = `filter-${searchType}-${name}-label`;
+        {availableFilters.map(filterConfig => {
+          const accordionLabelId = `filter-${searchType}-${filterConfig.name}-label`;
 
-          const dataOptions = source === FILTER_OPTIONS_SOURCE.STATIC
-            ? toDataOptions(options, formatMessage)
-            : formatOptions(collection?.pages[collection?.page].facets?.[name]);
+          // filterConfig object contains static data about a filter, such as the name,
+          // accordion label, filter type. it also has `options` but this `options` property shouldn't
+          // be passed to filters directly - they need to be formatted first according the the filter type
+          // and data source. this is done via the `compose` step.
 
-          const dataOptionsFlat = flattenOptions(dataOptions);
+          // composedFilter is an object that contains props that will be passed to a filter component
+          // such as options, values, onClear, onSelect etc. for more details see explanation in filterConfigs.js
+          const composedFilter = filterConfig.compose({
+            ...filterConfig,
+            onUpdate,
+            activeFilters,
+            formatMessage,
+            collection,
+          });
 
-          if (!dataOptionsFlat.length) {
+          if (!composedFilter.options.length) {
             return null;
           }
 
-          // list of filter names this control can set; they're all reset whenever the selection changes
-          const ownedKeys = [...new Set(dataOptionsFlat.flatMap(({ filters }) => Object.keys(filters)))];
-          const matched = dataOptionsFlat.find(option => isCurrentOption(option, ownedKeys, activeFilters));
-          const current = matched
-            ?? dataOptionsFlat.find(({ isDefault }) => isDefault)
-            ?? { isDefault: true };
-          const hasUnmatchedFilters = !matched && ownedKeys.some(key => activeFilters[key] !== undefined);
-
-          const handleClear = () => onUpdate(omit(activeFilters, ownedKeys));
-
-          const handleSelect = (value) => {
-            const selected = findOptionByValue(dataOptionsFlat, value);
-
-            if (!selected) return;
-
-            onUpdate({
-              ...omit(activeFilters, ownedKeys),
-              // if this option is a default, clear the filters
-              ...(selected.isDefault ? {} : selected.filters),
-            });
-          };
 
           const filterProps = {
-            name,
-            options: dataOptions,
-            current,
+            name: filterConfig.name,
+            options: composedFilter.options,
+            current: composedFilter.current,
             accordionLabelId,
-            onSelect: handleSelect,
-            label,
+            onSelect: composedFilter.onSelect,
+            label: filterConfig.label,
           };
-
-          const hasSelectedOption = !current.isDefault || hasUnmatchedFilters;
 
           if (!hasAccordion) {
             return (
               <div
-                key={name}
+                key={filterConfig.name}
                 className={styles.groupContainer}
               >
                 <div className={styles.groupTitle}>
@@ -262,38 +252,38 @@ const SearchFilters = ({
                     id={accordionLabelId}
                     ref={labelRef}
                   >
-                    {label}
+                    {filterConfig.label}
                   </Label>
                   <ClearButton
-                    show={hasSelectedOption}
-                    label={label}
+                    show={composedFilter.hasSelectedOption}
+                    label={filterConfig.label}
                     className={styles.clearButton}
-                    onClick={() => handleClearButtonClick(accordionLabelId, handleClear)}
+                    onClick={() => handleClearButtonClick(accordionLabelId, composedFilter.onClear)}
                   />
                 </div>
-                {typeRenderer(type, filterProps)}
+                {typeRenderer(filterConfig.type, filterProps)}
               </div>
             );
           }
 
           return (
             <Accordion
-              key={name}
-              name={name}
+              key={filterConfig.name}
+              name={filterConfig.name}
               label={
                 <span id={accordionLabelId}>
-                  {label}
+                  {filterConfig.label}
                 </span>
               }
               separator={false}
               closedByDefault={closedByDefault}
               header={FilterAccordionHeader}
-              displayClearButton={hasSelectedOption}
-              onClearFilter={handleClear}
-              id={`filter-${searchType}-${name}`}
+              displayClearButton={composedFilter.hasSelectedOption}
+              onClearFilter={composedFilter.onClear}
+              id={`filter-${searchType}-${filterConfig.name}`}
               className={styles['search-filter-accordion']}
             >
-              {typeRenderer(type, filterProps)}
+              {typeRenderer(filterConfig.type, filterProps)}
             </Accordion>
           );
         })}
