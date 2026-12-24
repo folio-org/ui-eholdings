@@ -482,6 +482,7 @@ class TitleShow extends Component {
                     packageName={item.packageName}
                     item={item}
                     headingLevel='h4'
+                    hiddenLabelRecordType={entityTypes.TITLE}
                   />
                 )}
               </ScrollView>

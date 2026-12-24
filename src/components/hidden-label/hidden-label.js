@@ -6,14 +6,29 @@ import {
   Tooltip,
 } from '@folio/stripes/components';
 
+import { entityTypes } from '../../constants';
+
 import css from './hidden-label.css';
 
-const tooltipMessageIds = [null, 'ui-eholdings.hiddenSingleCategory', 'ui-eholdings.hiddenDualCategories', 'ui-eholdings.hiddenTripleCategories'];
+const tooltipMessageIds = {
+  [entityTypes.PACKAGE]: [
+    null,
+    'ui-eholdings.hiddenSingleCategory',
+    'ui-eholdings.hiddenDualCategories',
+    'ui-eholdings.hiddenTripleCategories',
+  ],
+  [entityTypes.TITLE]: [
+    null,
+    'ui-eholdings.title.hiddenSingleCategory',
+    'ui-eholdings.title.hiddenDualCategories',
+    'ui-eholdings.title.hiddenTripleCategories',
+  ],
+};
 
-const messageFromVisibility = (visibility) => {
+const messageFromVisibility = (visibility, recordType) => {
   const hiddenCategories = visibility.filter(category => category.hidden);
   const hiddenCount = hiddenCategories.length;
-  const messageId = tooltipMessageIds[hiddenCount];
+  const messageId = tooltipMessageIds[recordType][hiddenCount];
   const categoryLabels = {};
   hiddenCategories.forEach((hiddenCategory, idx) => {
     categoryLabels[`category${idx + 1}`] = <FormattedMessage id={`ui-eholdings.hiddenCategory.${hiddenCategory.category}`} />;
@@ -25,6 +40,7 @@ export const HiddenLabel = ({
   id,
   visibility,
   showLabel = false,
+  recordType = entityTypes.PACKAGE,
 }) => {
   const hasHiddenCategories = visibility?.some(category => category.hidden);
 
@@ -37,7 +53,7 @@ export const HiddenLabel = ({
   return (
     <Tooltip
       id={id}
-      text={messageFromVisibility(visibility)}
+      text={messageFromVisibility(visibility, recordType)}
     >
       {({ ref, ariaIds }) => (
         <span
@@ -60,6 +76,7 @@ export const HiddenLabel = ({
 
 HiddenLabel.propTypes = {
   id: PropTypes.string.isRequired,
+  recordType: PropTypes.oneOf([entityTypes.PACKAGE, entityTypes.TITLE]),
   showLabel: PropTypes.bool,
   visibility: PropTypes.arrayOf(PropTypes.shape({
     category: PropTypes.string,
