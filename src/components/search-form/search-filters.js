@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { useIntl } from 'react-intl';
+import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import noop from 'lodash/noop';
-import extend from 'lodash/extend';
+import get from 'lodash/get';
 
 import {
   Accordion,
@@ -23,6 +24,7 @@ import {
 } from '../../constants/list-columns';
 
 import styles from './search-form.css';
+import { isEmpty } from 'lodash';
 
 const optionShape = PropTypes.shape({
   filters: PropTypes.objectOf(PropTypes.string).isRequired,
@@ -45,12 +47,13 @@ const propTypes = {
   })).isRequired,
   closedByDefault: PropTypes.bool,
   disabled: PropTypes.bool,
+  facets: PropTypes.shape({
+    subjects: PropTypes.array.isRequired,
+  }),
   hasAccordion: PropTypes.bool,
   hasColumnManager: PropTypes.bool,
   onUpdate: PropTypes.func.isRequired,
-  results: PropTypes.shape({
-    facets: PropTypes.object.isRequired,
-  }),
+  params: PropTypes.object.isRequired,
   searchType: PropTypes.string.isRequired,
   toggleColumn: PropTypes.func,
   visibleColumns: PropTypes.arrayOf(PropTypes.string),
@@ -79,8 +82,9 @@ const SearchFilters = ({
   disabled = false,
   hasAccordion = true,
   hasColumnManager = false,
+  params,
   onUpdate,
-  results,
+  facets,
   searchType,
   toggleColumn = noop,
   visibleColumns = [],
@@ -192,21 +196,6 @@ const SearchFilters = ({
   };
 
   const renderFilters = () => {
-    // there's some mutation magic happening here - before this call `results.pages` is empty
-    // but right after the call it has entries. no idea why, but it works
-    // why can't we simply get search results that we got from BE? why does redux and all this
-    // eholdings data management complicate such a simple thing?
-    // that's just another reason to get rid of redux in eholdings once and for all
-    const collection = results
-      ? extend(Object.create(results), {
-        totalResults: results.length,
-        hasFailed: results.request.isRejected,
-        errors: results.request.errors,
-        isLoading: results.isLoading,
-        page: results.currentPage,
-      })
-      : null;
-
     return (
       <>
         {availableFilters.map(filterConfig => {
@@ -224,10 +213,11 @@ const SearchFilters = ({
             onUpdate,
             activeFilters,
             formatMessage,
-            collection,
+            facets,
+            hasParamsApplied: !isEmpty(params),
           });
 
-          if (!composedFilter.options.length) {
+          if (!composedFilter.options.length || composedFilter.hide) {
             return null;
           }
 
@@ -318,4 +308,8 @@ const SearchFilters = ({
 
 SearchFilters.propTypes = propTypes;
 
-export default SearchFilters;
+export default connect(
+  (store, ownProps) => ({
+    facets: get(store, ['eholdings', 'data', ownProps.searchType, 'facets'], []),
+  }),
+)(SearchFilters);

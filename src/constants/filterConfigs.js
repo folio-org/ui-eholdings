@@ -14,6 +14,7 @@ import {
   getMultipleCurrentValue,
   simpleOptions,
   selectedFilters,
+  createHideCondition,
 } from '../utils/filter-utils';
 
 export const selectionStatusFilterOptions = {
@@ -83,6 +84,7 @@ const composeMultiSelectedNonGroupedFacetFilter = (params) => composeFilterParam
   createHandleSelectMultiple,
   createHandleClear,
   createHasSelectedOptionMultiple,
+  createHideCondition,
 ], params);
 
 export const baseSortFilterConfig = {

@@ -6,16 +6,11 @@ import {
 } from '@folio/jest-config-stripes/testing-library/react';
 
 import Harness from '../../../test/jest/helpers/harness';
-import { getCollection } from '../../../test/jest/helpers/getCollection';
 import SearchFilters from './search-filters';
 import {
-  FILTER_OPTIONS_SOURCE,
-  FILTER_TYPES,
   packageAccessFilterConfig,
   packageSortFilterConfig,
   publicationTypeFilterConfig,
-  searchTypes,
-  selectionStatusFilterConfig,
   selectionStatusVisibilityFilterConfig,
 } from '../../constants';
 
@@ -35,7 +30,7 @@ const renderSearchFilters = (props = {}) => render(
       onUpdate={mockOnUpdate}
       searchType="titles"
       toggleColumn={mockToggleColumn}
-      results={getCollection(searchTypes.TITLES, { page: 0 })}
+      facets={{ subjects: [] }}
       {...props}
     />
   </Harness>

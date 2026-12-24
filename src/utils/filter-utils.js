@@ -34,10 +34,10 @@ export const createStaticOptions = (res, { options, formatMessage }) => {
   return { options: toDataOptions(options, formatMessage) };
 };
 
-// this gets options from facets data available in the collection - search results from BE
+// this gets options from facets data available in the search results from BE
 // and formats it for filter components
-export const createOptionsFromFacets = (res, { collection, formatOptions, name, facetName, activeFilters }) => {
-  const optionsFromFacets = formatOptions(collection?.pages[collection?.page].facets?.[facetName]);
+export const createOptionsFromFacets = (res, { facets, formatOptions, name, facetName, activeFilters }) => {
+  const optionsFromFacets = formatOptions(facets?.[facetName]);
 
   if (!activeFilters[name]) {
     return { options: optionsFromFacets };
@@ -129,6 +129,10 @@ export const createHasSelectedOptionMultiple = (res, { hasGroups, activeFilters 
   return { hasSelectedOption: getMultipleCurrentValue(res, { hasGroups, activeFilters }).current?.length > 0 };
 };
 
+export const createHideCondition = (res, { hasParamsApplied }) => {
+  return { hide: !hasParamsApplied };
+};
+
 // this function calls all creator functions (createSimpleOptions, createHandleClear, etc...)
 // accepted as the `filterParamCreators` argument, and builds an object with filters props
 // such as options, onClear, onSelect, current values, hasSelectedOptions
@@ -137,6 +141,7 @@ export const composeFilterParams = (filterParamCreators, params) => {
     return { ...acc, ...filterParamCreator(acc, params) };
   }, {});
 };
+
 
 // Make an options list with simple one-to-one filters given a value for each option.
 export const simpleOptions = (name, defaultValue, options) => options.map(({ labelId, label, value }) => ({
