@@ -1,32 +1,21 @@
 import { FormattedMessage } from 'react-intl';
 
-// Make an options list with simple one-to-one filters given a value for each option.
-export const simpleOptions = (name, defaultValue, options) => options.map(({ labelId, value }) => ({
-  labelId,
-  filters: { [name]: value },
-  isDefault: value === defaultValue,
-}));
-
-export const baseSortFilterConfig = {
-  name: 'sort',
-  label: <FormattedMessage id="ui-eholdings.label.sortOptions" />,
-};
-
-export const providerSortFilterConfig = {
-  ...baseSortFilterConfig,
-  options: simpleOptions('sort', 'relevance', [
-    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
-    { labelId: 'ui-eholdings.label.provider', value: 'name' }
-  ]),
-};
-
-export const packageSortFilterConfig = {
-  ...baseSortFilterConfig,
-  options: simpleOptions('sort', 'relevance', [
-    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
-    { labelId: 'ui-eholdings.label.package', value: 'name' }
-  ]),
-};
+import {
+  composeFilterParams,
+  createStaticOptions,
+  createOptionsFromFacets,
+  createFlatOptions,
+  createHandleClear,
+  createHandleSelectSingle,
+  createHandleSelectMultiple,
+  createHasSelectedOptionSingle,
+  createHasSelectedOptionMultiple,
+  getSingleCurrentValue,
+  getMultipleCurrentValue,
+  simpleOptions,
+  selectedFilters,
+  createHideCondition,
+} from '../utils/filter-utils';
 
 export const selectionStatusFilterOptions = {
   ALL: 'all',
@@ -55,17 +44,79 @@ export const FILTER_TYPES = {
   SELECT: 'select',
   SELECTION: 'selection',
   CHECKBOX: 'checkbox',
+  MULTISELECT: 'multiselect',
 };
 
-const selectedFilters = (selected, visibility) => ({
-  selected,
-  ...(visibility && { visibility }),
-});
+export const FILTER_OPTIONS_SOURCE = {
+  STATIC: 'static',
+  FACETS: 'facets',
+};
+
+
+// here we're creating filters types based on their `traits`.
+// for example, there could be a simple single-select filter, no groups, with a hardcoded set of options.
+// we could also have a single-select grouped filter where data source is some data from back-end
+// etc etc. as there is a large possibility of combinations of data sources, data formats, and different
+// component APIs - instead of handling these differences with a bunch of if/elses -
+// we can define these traits as self-contained functions that return
+// some prop value for a filter component and then combine these traits together
+
+const composeSingleSelectNonGroupedStaticFilter = (params) => composeFilterParams([
+  createStaticOptions,
+  getSingleCurrentValue,
+  createHandleSelectSingle,
+  createHandleClear,
+  createHasSelectedOptionSingle,
+], params);
+
+const composeSingleSelectGroupedStaticFilter = (params) => composeFilterParams([
+  createStaticOptions,
+  createFlatOptions,
+  getSingleCurrentValue,
+  createHandleSelectSingle,
+  createHandleClear,
+  createHasSelectedOptionSingle,
+], params);
+
+const composeMultiSelectedNonGroupedFacetFilter = (params) => composeFilterParams([
+  createOptionsFromFacets,
+  getMultipleCurrentValue,
+  createHandleSelectMultiple,
+  createHandleClear,
+  createHasSelectedOptionMultiple,
+  createHideCondition,
+], params);
+
+export const baseSortFilterConfig = {
+  name: 'sort',
+  source: FILTER_OPTIONS_SOURCE.STATIC,
+  label: <FormattedMessage id="ui-eholdings.label.sortOptions" />,
+  compose: composeSingleSelectNonGroupedStaticFilter,
+};
+
+export const providerSortFilterConfig = {
+  ...baseSortFilterConfig,
+  options: simpleOptions('sort', 'relevance', [
+    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
+    { labelId: 'ui-eholdings.label.provider', value: 'name' }
+  ]),
+};
+
+export const packageSortFilterConfig = {
+  ...baseSortFilterConfig,
+  options: simpleOptions('sort', 'relevance', [
+    { labelId: 'ui-eholdings.filter.sortOptions.relevance', value: 'relevance' },
+    { labelId: 'ui-eholdings.label.package', value: 'name' }
+  ]),
+};
+
 
 export const selectionStatusVisibilityFilterConfig = {
   type: FILTER_TYPES.SELECTION,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'selectedVisibilityStatus',
   label: <FormattedMessage id="ui-eholdings.label.selectionStatus" />,
+  hasGroups: true,
   options: [
     {
       labelId: 'ui-eholdings.label.selectionStatus',
@@ -115,10 +166,12 @@ export const selectionStatusVisibilityFilterConfig = {
       ],
     },
   ],
+  compose: composeSingleSelectGroupedStaticFilter,
 };
 
 export const selectionStatusFilterConfig = {
   type: FILTER_TYPES.CHECKBOX,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'selected',
   label: <FormattedMessage id="ui-eholdings.label.selectionStatus" />,
   options: simpleOptions('selected', selectionStatusFilterOptions.ALL, [
@@ -135,10 +188,12 @@ export const selectionStatusFilterConfig = {
       value: selectionStatusFilterOptions.FALSE,
     },
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const publicationTypeFilterConfig = {
   type: FILTER_TYPES.SELECT,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'type',
   label: <FormattedMessage id="ui-eholdings.label.publicationType" />,
   options: simpleOptions('type', 'all', [
@@ -158,6 +213,7 @@ export const publicationTypeFilterConfig = {
     { labelId: 'ui-eholdings.filter.pubType.website', value: 'website' },
     { labelId: 'ui-eholdings.filter.pubType.unspecified', value: 'unspecified' }
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const titleSortFilterConfig = {
@@ -170,6 +226,7 @@ export const titleSortFilterConfig = {
 
 export const contentTypeFilterConfig = {
   type: FILTER_TYPES.SELECT,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'type',
   label: <FormattedMessage id="ui-eholdings.package.contentType" />,
   options: simpleOptions('type', 'all', [
@@ -184,10 +241,12 @@ export const contentTypeFilterConfig = {
     { labelId: 'ui-eholdings.filter.contentType.streaming_media', value: 'streamingmedia' },
     { labelId: 'ui-eholdings.filter.contentType.unknown', value: 'unknown' }
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
 };
 
 export const packageAccessFilterConfig = {
   type: FILTER_TYPES.CHECKBOX,
+  source: FILTER_OPTIONS_SOURCE.STATIC,
   name: 'access',
   label: <FormattedMessage id="ui-eholdings.package.packageAccess" />,
   options: simpleOptions('access', packageAccessFilterOptions.ALL, [
@@ -204,4 +263,18 @@ export const packageAccessFilterConfig = {
       value: packageAccessFilterOptions.CONTROLLED,
     },
   ]),
+  compose: composeSingleSelectNonGroupedStaticFilter,
+};
+
+export const subjectsMajorHeadingsFilterConfig = {
+  type: FILTER_TYPES.MULTISELECT,
+  source: FILTER_OPTIONS_SOURCE.FACETS,
+  facetName: 'subjects',
+  name: 'subject',
+  label: <FormattedMessage id="ui-eholdings.package.subjects" />,
+  formatOptions: (options = []) => simpleOptions('subject', null, options.map(option => ({
+    value: option.id,
+    label: `${option.name} (${option.count})`,
+  }))),
+  compose: composeMultiSelectedNonGroupedFacetFilter,
 };

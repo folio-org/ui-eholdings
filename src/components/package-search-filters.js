@@ -5,6 +5,7 @@ import {
   selectionStatusVisibilityFilterConfig,
   contentTypeFilterConfig,
   packageAccessFilterConfig,
+  subjectsMajorHeadingsFilterConfig,
 } from '../constants';
 /**
  * Renders search filters with specific package filters.
@@ -23,6 +24,7 @@ function PackageSearchFilters(props) {
         selectionStatusVisibilityFilterConfig,
         contentTypeFilterConfig,
         packageAccessFilterConfig,
+        subjectsMajorHeadingsFilterConfig,
       ]}
       {...props}
     />

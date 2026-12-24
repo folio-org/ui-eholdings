@@ -279,6 +279,7 @@ const PackageShowRoute = ({
           publicationTypeFilterConfig,
           packageAccessFilterConfig,
         ]}
+        renderPackagesFilter={false}
         {...props}
       />
     );
